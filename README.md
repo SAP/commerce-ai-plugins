@@ -1,26 +1,71 @@
-[![REUSE status](https://api.reuse.software/badge/github.com/SAP/commerce-ai-plugins)](https://api.reuse.software/info/github.com/SAP/commerce-ai-plugins)
-
 # commerce-ai-plugins
 
-## About this project
+[![REUSE status](https://api.reuse.software/badge/github.com/SAP/commerce-ai-plugins)](https://api.reuse.software/info/github.com/SAP/commerce-ai-plugins)
 
-Bundles AI agent assets, such as skills, that help partners build SAP Commerce Cloud projects faster with AI coding tools.
+## Description
 
-## Requirements and Setup
+`commerce-ai-plugins` is a collection of AI plugins for building on the
+SAP Commerce family — SAP Commerce Cloud in the Public Cloud; SAP Commerce Cloud, cloud ERP edition; SAP Commerce and Spartacus storefronts.
 
-*Insert a short description what is required to get your project running...*
+The plugins bundle agent assets that extend AI coding agents with
+SAP Commerce-specific workflows and domain knowledge. Plugins work across a wide range of AI tools, including Claude Code, Cursor, GitHub Copilot, OpenAI Codex, and [many others](https://agentskills.io/clients).
 
-## Support, Feedback, Contributing
+The agent skills in these plugins are designed to work alongside SAP Commerce MCP servers or CLIs, which expose SAP Commerce capabilities as tools that AI agents can call.
 
-This project is open to feature requests/suggestions, bug reports etc. via [GitHub issues](https://github.com/SAP/commerce-ai-plugins/issues). Contribution and feedback are encouraged and always welcome. For more information about how to contribute, the project structure, as well as additional contribution information, see our [Contribution Guidelines](CONTRIBUTING.md).
+## Available Plugins
+
+No plugins are published yet. Plugins are added over time; once published, each appears
+in the marketplace and can be installed as shown below.
+
+## Download and Installation
+
+This repository is also a plugin marketplace. A **plugin** is a collection of one or more skills; this marketplace ships several plugins.
+
+Setup depends on the AI agent you use:
+
+- **For Claude Code**: in your terminal, run `claude plugin marketplace add SAP/commerce-ai-plugins` to add the marketplace, then install a selected plugin, for example `claude plugin install <plugin>@commerce-ai-plugins`
+
+- **For other AI agents**: Skills follow the [Agent Skills](https://agentskills.io) open standard. Consult your agent's documentation for how to load them:
+
+  - [Claude Code](https://code.claude.com/docs/en/skills)
+  - [Cursor](https://cursor.com/docs/context/skills)
+  - [GitHub Copilot / VS Code](https://code.visualstudio.com/docs/copilot/customization/agent-skills)
+  - [OpenAI Codex](https://developers.openai.com/codex/skills/)
+  - [Gemini CLI](https://geminicli.com/docs/cli/skills/)
+  - [Other supported agents](https://agentskills.io/clients)
+
+## How to obtain support
+
+This project is open to feature requests, bug reports, and feedback via
+[GitHub issues](https://github.com/SAP/commerce-ai-plugins/issues).
+
+## Contributing
+
+External pull requests are not accepted; please open a
+[GitHub issue](https://github.com/SAP/commerce-ai-plugins/issues) instead. See our
+[Contribution Guidelines](CONTRIBUTING.md) for details.
 
 ## Security / Disclosure
-If you find any bug that may be a security problem, please follow our instructions at [in our security policy](https://github.com/SAP/commerce-ai-plugins/security/policy) on how to report it. Please do not create GitHub issues for security-related doubts or problems.
+
+If you find any bug that may be a security problem, please follow our instructions in our
+[security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) on how to
+report it. Please do not create GitHub issues for security-related doubts or problems.
+
+## Additional Information
+
+SAP developers: the SAP developer contribution guide, the publishing process, and
+internal-only material such as threat-modeling guidance are maintained in the same-named repository in SAP's internal Commerce GitHub organization.
 
 ## Code of Conduct
 
-We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone. By participating in this project, you agree to abide by its [Code of Conduct](https://github.com/SAP/.github/blob/main/CODE_OF_CONDUCT.md) at all times.
+We as members, contributors, and leaders pledge to make participation in our community a
+harassment-free experience for everyone. By participating in this project, you agree to
+abide by its [Code of Conduct](https://github.com/SAP/.github/blob/main/CODE_OF_CONDUCT.md)
+at all times.
 
-## Licensing
+## License
 
-Copyright 2026 SAP SE or an SAP affiliate company and commerce-ai-plugins contributors. Please see our [LICENSE](LICENSE) for copyright and license information. Detailed information including third-party components and their licensing/copyright information is available [via the REUSE tool](https://api.reuse.software/info/github.com/SAP/commerce-ai-plugins).
+Copyright 2026 SAP SE or an SAP affiliate company and commerce-ai-plugins contributors.
+Please see our [LICENSE](LICENSE) for copyright and license information. Detailed
+information including third-party components and their licensing/copyright information is
+available [via the REUSE tool](https://api.reuse.software/info/github.com/SAP/commerce-ai-plugins).
