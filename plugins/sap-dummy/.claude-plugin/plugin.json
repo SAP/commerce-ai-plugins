@@ -1,0 +1,7 @@
+{
+  "name": "sap-dummy",
+  "displayName": "SAP Dummy",
+  "description": "Dummy plugin used to exercise the CI validation and security workflow.",
+  "version": "0.1.0",
+  "license": "Apache-2.0"
+}
