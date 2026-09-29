@@ -5,7 +5,7 @@
     "url": "https://github.com/SAP/commerce-ai-plugins"
   },
   "metadata": {
-    "description": "AI plugins and agent assets such as skills for SAP Commerce Cloud in the Public Cloud; SAP Commerce Cloud, cloud ERP edition; Spartacus; and other SAP Commerce products."
+    "description": "AI plugins for SAP Commerce solutions. Extend your AI coding agent with Commerce-specific workflows and domain knowledge to build faster."
   },
   "plugins": []
 }
