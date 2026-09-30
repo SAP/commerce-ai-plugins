@@ -1,0 +1,23 @@
+# SkillSpector baseline — single repo-wide baseline.
+#
+# This is the ONLY baseline. Per SkillSpector's guidance, recursive multi-skill
+# scans do not accept one shared baseline via fingerprints; we therefore keep a
+# single glob-rule baseline (drift-tolerant id/path/message rules) and scope
+# each rule to the file it applies to with `path`.
+#
+# CI applies it directly:
+#   skillspector scan plugins --no-llm --baseline .skillspector-baseline.yaml
+#
+# `path` globs are scan-root-relative. The scan runs as `skillspector scan
+# plugins`, so paths look like "cce-platform/skills/.../SKILL.md" — no leading
+# "plugins/". This file lives at the repo root (outside the scanned `plugins/`
+# tree), so it is never itself scanned.
+#
+# Every entry documents an accepted finding or false positive — real risks are
+# fixed in the skill, never suppressed here. `reason` is required for each rule.
+
+version: 2
+
+# No findings are currently suppressed — the scanned skills are clean. Add a
+# glob rule here (with a `reason`) only to document an accepted false positive.
+rules: []

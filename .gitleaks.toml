@@ -1,0 +1,38 @@
+# gitleaks configuration for commerce-ai-plugins (public repo)
+#
+# Extends the built-in gitleaks rule set (secrets, tokens, keys, certificates)
+# with SAP-specific content rules.
+#
+# Any match is a HARD BLOCK — the workflow runs `gitleaks detect ... --exit-code 1`.
+#
+# Host-reference scope: this is the PUBLIC repo. The host mistake it must catch
+# is a stray reference to the INTERNAL host github.tools.sap — internal assets
+# must never leak into published content. The public host github.com is expected
+# and allowed everywhere.
+
+title = "commerce-ai-plugins gitleaks config"
+
+[extend]
+# Keep all of gitleaks' default secret-detection rules active.
+useDefault = true
+
+# --- SAP-internal content rules -------------------------------------------
+
+[[rules]]
+id = "internal-github-host"
+description = "Internal GitHub host reference (github.tools.sap) — internal assets must never leak into the public repo; the public host github.com is allowed everywhere"
+regex = '''(?i)https?://(www\.)?github\.tools\.sap/'''
+tags = ["sap-internal", "internal-host"]
+
+[[rules]]
+id = "external-personal-storage"
+description = "External personal storage link (SharePoint / OneDrive)"
+regex = '''(?i)https?://[^\s"'<>)]*(sharepoint\.com|1drv\.ms|onedrive\.live\.com)[^\s"'<>)]*'''
+tags = ["sap-internal", "external-storage"]
+
+[[rules]]
+id = "sap-inumber"
+description = "SAP personal identifier (I-number) — strictly prohibited in published content"
+regex = '''\bI[0-9]{6}\b'''
+tags = ["sap-internal", "pii"]
+

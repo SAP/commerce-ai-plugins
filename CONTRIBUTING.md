@@ -1,39 +1,27 @@
-# Contributing
+# Contributing to SAP Commerce AI Plugins
 
-## Code of Conduct
+Thank you for your interest in `commerce-ai-plugins`. This repository is both a plugin
+marketplace and a home for multiple SAP Commerce AI plugins.
 
-All members of the project community must abide by the [SAP Open Source Code of Conduct](https://github.com/SAP/.github/blob/main/CODE_OF_CONDUCT.md).
-Only by respecting each other we can develop a productive, collaborative community.
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting [a project maintainer](REUSE.toml).
+For SAP's general contribution process — including the Developer Certificate of Origin
+(DCO), guidance on AI-generated code, and the pull request workflow — see the
+[SAP base contributing guidelines](https://github.com/SAP/.github/blob/main/CONTRIBUTING.md).
 
-## Engaging in Our Project
+For security-related reports, do **not** open a public issue — follow the
+[security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) instead.
 
-We use GitHub to manage reviews of pull requests.
+## How to contribute
 
-* If you are a new contributor, see: [Steps to Contribute](#steps-to-contribute)
+> **External pull requests are not accepted.** The plugins published here are maintained
+> by SAP teams and released through an SAP-internal pipeline, so PRs from outside SAP will
+> not be merged.
+>
+> **Please open a [GitHub issue](https://github.com/SAP/commerce-ai-plugins/issues)**
+> instead — for bugs, suggestions, or requests. An issue may reference a **forked
+> repository or branch** with concrete code suggestions; the maintaining team can then
+> incorporate those changes through its internal pipeline.
 
-* Before implementing your change, create an issue that describes the problem you would like to solve or the code that should be enhanced. Please note that you are willing to work on that issue.
+## Additional Information
 
-* The team will review the issue and decide whether it should be implemented as a pull request. In that case, they will assign the issue to you. If the team decides against picking up the issue, the team will post a comment with an explanation.
-
-## Steps to Contribute
-
-Should you wish to work on an issue, please claim it first by commenting on the GitHub issue that you want to work on. This is to prevent duplicated efforts from other contributors on the same issue.
-
-If you have questions about one of the issues, please comment on them, and one of the maintainers will clarify.
-
-## Contributing Code or Documentation
-
-You are welcome to contribute code in order to fix a bug or to implement a new feature that is logged as an issue.
-
-The following rule governs code contributions:
-
-* Contributions must be licensed under the [Apache 2.0 License](./LICENSE).
-* Due to legal reasons, contributors will be asked to accept a Developer Certificate of Origin (DCO) when they create the first pull request to this project. This happens in an automated fashion during the submission process. SAP uses [the standard DCO text of the Linux Foundation](https://developercertificate.org/).
-* Contributions must follow our [guidelines on AI-generated code](https://github.com/SAP/.github/blob/main/CONTRIBUTING_USING_GENAI.md) in case you are using such tools.
-
-## Issues and Planning
-
-* We use GitHub issues to track bugs and enhancement requests.
-
-* Please provide as much context as possible when you open an issue. The information you provide must be comprehensive enough to reproduce that issue for the assignee.
+SAP developers: the SAP developer contribution guide, the publishing process, and
+internal-only material such as threat-modeling guidance are maintained in the same-named repository in SAP's internal Commerce GitHub organization.
