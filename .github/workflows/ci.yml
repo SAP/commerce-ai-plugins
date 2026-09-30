@@ -90,6 +90,12 @@ jobs:
       - name: Scan skills
         run: |
           set -euo pipefail
+          # Nothing to scan until the first plugin lands — skip cleanly so the
+          # gate is green on an empty repo rather than erroring on no input.
+          if [ -z "$(find plugins -mindepth 1 -maxdepth 1 -type d 2>/dev/null)" ]; then
+            echo "No plugins/ entries to scan — skipping Skillspector."
+            exit 0
+          fi
           skillspector scan plugins \
             --no-llm \
             --baseline .skillspector-baseline.yaml \
@@ -165,9 +171,16 @@ jobs:
 
       - name: Validate plugin manifests
         run: |
+          set -euo pipefail
+          shopt -s nullglob
+          manifests=(plugins/*/.claude-plugin/plugin.json)
+          if [ ${#manifests[@]} -eq 0 ]; then
+            echo "No plugin manifests to validate — skipping."
+            exit 0
+          fi
           check-jsonschema \
             --schemafile .github/schemas/plugin.schema.json \
-            plugins/*/.claude-plugin/plugin.json
+            "${manifests[@]}"
 
   plugin-structure-validation:
     name: Quality · Plugin structure (validate_plugins.py)
