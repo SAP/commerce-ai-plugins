@@ -1,4 +1,6 @@
 # SAP Dummy
 
 A dummy plugin used to exercise the repository's CI validation and security
-workflow. It contains a single no-op skill and holds no real functionality.
+workflow. It holds no real functionality: `dummy-hello` is a clean no-op skill,
+and `dummy-unsafe` is a deliberately dangerous skill that exists only to verify
+the Skillspector security gate blocks it.
