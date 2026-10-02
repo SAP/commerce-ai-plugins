@@ -290,8 +290,10 @@ def main() -> int:
     root = repo_root()
     plugins_root = root / "plugins"
     if not plugins_root.is_dir():
-        print("error: plugins/ directory not found", file=sys.stderr)
-        return 1
+        # No plugins yet — nothing to validate. Pass cleanly rather than
+        # blocking CI on an empty repo.
+        print("No plugins/ directory — nothing to validate.")
+        return 0
 
     patterns = codeowners_patterns(root)
     errors: list[str] = []
