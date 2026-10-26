@@ -1,0 +1,104 @@
+{
+  // Renovate configuration for SAP/commerce-ai-plugins (public github.com repo).
+  //
+  // Picked up by the hosted Mend Renovate GitHub App (renovate[bot]) installed at
+  // the SAP org level — this repo is config-file-only, there is no trigger
+  // workflow. The App must be enabled on the repo via SAP OSPO self-service
+  // (portal.opensource.tools.sap) for this config to take effect.
+  //
+  // The CI pipeline (.github/workflows/) pins its GitHub Actions to commit SHAs
+  // and its tools to exact versions; the custom managers below let Renovate keep
+  // those pins current, including the non-package-manager pins embedded in shell
+  // steps (gitleaks, Skillspector) and the Skillspector baseline scanner_version.
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":dependencyDashboard"
+  ],
+  "minimumReleaseAge": "3 days",
+  "schedule": ["before 7am on Monday"],
+  "rebaseWhen": "behind-base-branch",
+  "prCreation": "immediate",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 5,
+  "platformAutomerge": true,
+  "automergeStrategy": "squash",
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "schedule": []
+  },
+  "customManagers": [
+    {
+      "description": "Track the pinned gitleaks release in the CI workflow",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "GITLEAKS_VERSION=\"(?<currentValue>[\\d.]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "gitleaks/gitleaks",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "description": "Track the pinned Skillspector release installed via pip",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "skillspector\\.git@(?<currentValue>v[\\d.]+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "NVIDIA/skillspector"
+    },
+    {
+      "description": "Track scanner_version in .skillspector-baseline.yaml — must stay in sync with the CI install pin",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.skillspector-baseline\\.yaml$/"],
+      "matchStrings": [
+        "scanner_version:\\s*(?<currentValue>[\\d.]+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "NVIDIA/skillspector",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "description": "Track the Python version used by setup-python",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "python-version:\\s*['\"]?(?<currentValue>\\d+\\.\\d+)['\"]?"
+      ],
+      "datasourceTemplate": "python-version",
+      "versioningTemplate": "python",
+      "depNameTemplate": "python"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group and auto-merge all non-major updates into a single PR",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "groupName": "All non-major updates",
+      "groupSlug": "all-minor-patch",
+      "automerge": true,
+      "automergeStrategy": "squash",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Auto-merge GitHub Releases updates (gitleaks, Skillspector)",
+      "matchDatasources": ["github-releases"],
+      "automerge": true,
+      "automergeStrategy": "squash",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Group Skillspector CI pin and baseline scanner_version into a single PR so they stay in sync",
+      "matchDepNames": ["NVIDIA/skillspector"],
+      "groupName": "Skillspector",
+      "groupSlug": "skillspector"
+    },
+    {
+      "description": "Require Dependency Dashboard approval for all major updates",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

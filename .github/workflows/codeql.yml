@@ -1,0 +1,54 @@
+# CodeQL SAST scan for SAP/commerce-ai-plugins.
+#
+# github.com-native replacement for the internal repo's codeql-sast-analysis.yml,
+# which calls a github.tools.sap-only reusable workflow that does not exist here.
+# Scans the two languages this repo actually contains: the Python helper scripts
+# under .github/scripts/ and the GitHub Actions workflow definitions themselves.
+# Both are interpreted, so build-mode is 'none'.
+name: CodeQL
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+  schedule:
+    - cron: '19 2 * * 4' # weekly, Thursday 02:19 UTC
+
+permissions: {}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      security-events: write # required to upload CodeQL results
+      actions: read # required for workflows in private repositories
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: python
+            build-mode: none
+          - language: actions
+            build-mode: none
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          category: '/language:${{matrix.language}}'
