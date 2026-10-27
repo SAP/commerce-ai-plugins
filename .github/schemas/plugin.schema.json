@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SAP/commerce-ai-plugins/.github/schemas/plugin.schema.json",
   "title": "Claude plugin manifest (plugin.json)",
-  "description": "Schema for plugins/*/.claude-plugin/plugin.json. Required field: name. Internal plugins are versionless (see SAP-CONTRIBUTING.md § Versioning); version is optional.",
+  "description": "Schema for plugins/*/.claude-plugin/plugin.json. Required fields: name, description, version.",
   "type": "object",
-  "required": ["name", "description"],
+  "required": ["name", "description", "version"],
   "properties": {
     "name": {
       "type": "string",
