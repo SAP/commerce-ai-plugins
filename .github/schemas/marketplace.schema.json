@@ -30,14 +30,14 @@
   "$defs": {
     "pluginEntry": {
       "type": "object",
-      "required": ["name", "source", "description"],
+      "required": ["name", "source", "description", "skills"],
       "properties": {
         "name": {
           "type": "string",
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$"
         },
         "source": {
-          "description": "Relative path string (e.g. ./plugins/<name>) or a non-relative source object (github / git URL / git-subdir).",
+          "description": "Relative path string (e.g. ./plugins/<name>) or a non-relative source object (github / git URL / git-subdir). See SAP-CONTRIBUTING.md § Versioning.",
           "oneOf": [
             { "type": "string", "minLength": 1 },
             { "type": "object", "minProperties": 1 }
@@ -55,7 +55,17 @@
         },
         "license": { "type": "string" },
         "homepage": { "type": "string", "format": "uri" },
-        "repository": { "type": "string", "format": "uri" }
+        "repository": { "type": "string", "format": "uri" },
+        "skills": {
+          "description": "Relative paths to the skill directories grouped under this plugin (e.g. ./skills/<slug>), resolved against the plugin source.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^\\./skills/[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        }
       }
     }
   }

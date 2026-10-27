@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SAP/commerce-ai-plugins/.github/schemas/plugin.schema.json",
   "title": "Claude plugin manifest (plugin.json)",
-  "description": "Schema for plugins/*/.claude-plugin/plugin.json. Required field: name.",
+  "description": "Schema for plugins/*/.claude-plugin/plugin.json. Required field: name. Internal plugins are versionless (see SAP-CONTRIBUTING.md § Versioning); version is optional.",
   "type": "object",
-  "required": ["name", "description", "version"],
+  "required": ["name", "description"],
   "properties": {
     "name": {
       "type": "string",
-      "description": "Plugin identifier: <product-abbrev>-<plugin-scope>, kebab-case, lowercase.",
+      "description": "Plugin identifier: <product-abbrev>-<plugin-scope>, kebab-case, lowercase (see SAP-CONTRIBUTING.md § Naming conventions).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$"
     },
     "displayName": {
@@ -38,6 +38,16 @@
     "keywords": {
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
+    },
+    "skills": {
+      "description": "Relative paths to the skill directories provided by this plugin (e.g. ./skills/<slug>).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^\\./skills/[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
     },
     "metadata": { "type": "object" }
   }

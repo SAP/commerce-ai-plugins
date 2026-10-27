@@ -1,0 +1,80 @@
+#!/bin/sh
+# commerce-ai-plugins — pre-commit hook
+#
+# Local mirror of the CI gitleaks gate (.github/workflows/ci.yml). Scans the
+# STAGED changes for secrets and the internal-content rules in .gitleaks.toml
+# before the commit is created — the SAME config CI uses, so the rules live in
+# exactly one place.
+#
+# Activate once per clone:  git config core.hooksPath .githooks
+# Emergency bypass:         git commit --no-verify   (CI still enforces the gate)
+
+set -eu
+
+CONFIG=".gitleaks.toml"
+TEMPLATE=".githooks/gitleaks-report.tmpl"
+
+# gitleaks is REQUIRED locally: a missing scanner must not silently let secrets
+# through, so the commit is blocked until it is installed.
+if ! command -v gitleaks >/dev/null 2>&1; then
+    printf '%s\n' \
+        "❌ gitleaks not found — commit blocked." \
+        "   The local secret scan is required. Install gitleaks and try again:" \
+        "      macOS:  brew install gitleaks" \
+        "      Go:     go install github.com/gitleaks/gitleaks/v8@latest" \
+        "      Or:     https://github.com/gitleaks/gitleaks/releases" \
+        "   Emergency bypass (discouraged): git commit --no-verify" >&2
+    exit 1
+fi
+
+# Scan staged changes with the repo's single source of rules. Instead of
+# gitleaks' noisy --verbose console dump (banner, entropy, fingerprints), we
+# have gitleaks render each finding through a small template and print that
+# ourselves. --redact keeps secret values out of the terminal; --no-banner and
+# --log-level error silence everything but our summary.
+report="$(mktemp)"
+errlog="$(mktemp)"
+trap 'rm -f "$report" "$errlog"' EXIT
+
+set +e
+gitleaks git --staged \
+    --config "$CONFIG" \
+    --redact --no-banner --no-color --log-level error \
+    --report-format template \
+    --report-template "$TEMPLATE" \
+    --report-path "$report" 2>"$errlog"
+status=$?
+set -e
+
+# Exit 0 = clean; let the commit proceed.
+if [ "$status" -eq 0 ]; then
+    exit 0
+fi
+
+# Non-zero with findings written -> secrets/internal content in the diff.
+if [ -s "$report" ]; then
+    printf '\n%s\n\n' \
+        "❌ Commit blocked — gitleaks found secrets or internal content in your staged changes:"
+    cat "$report"
+    printf '%s\n' \
+        "How to fix:" \
+        "   • Remove the flagged value, or remove the internal-only reference it points at." \
+        "   • Re-stage the file (git add) and commit again." \
+        "" \
+        "This is the same scan the CI security gate runs on your PR." \
+        "Emergency bypass (discouraged): git commit --no-verify" >&2
+    exit 1
+fi
+
+# Non-zero with no findings -> the scan itself errored (a broken config, a
+# gitleaks bug, a missing template) rather than finding a leak. Fail OPEN here:
+# a transient tool failure must not wall the developer off from committing, and
+# the CI security gate still scans this change authoritatively on the PR. Warn
+# loudly so the local setup gets fixed, but let the commit proceed.
+printf '\n%s\n' "⚠️  gitleaks could not complete the local scan — your staged changes were NOT scanned:" >&2
+sed 's/^/   /' "$errlog" >&2
+printf '%s\n' \
+    "" \
+    "   The commit is allowed, but please fix gitleaks (see the error above) so the local" \
+    "   check works again. The CI security gate will still scan this change on your PR." >&2
+exit 0

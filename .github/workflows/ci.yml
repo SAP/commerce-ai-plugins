@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          fetch-depth: 0 # full history so gitleaks can scan all commits in the PR
+          fetch-depth: 0 # full history so gitleaks can resolve the base..head PR range
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0 (for the findings-summary script)
         with:
@@ -37,10 +37,21 @@ jobs:
         # Run the binary directly (not gitleaks-action) to avoid the paid
         # GITLEAKS_LICENSE that the action requires for organization repos.
         # --exit-code 1 makes any finding a hard block.
+        #
+        # Scan ONLY the commits this PR introduces (base..head), not the whole
+        # object store. With fetch-depth: 0 the runner holds every fetched ref,
+        # and a bare `detect` walks commits reachable from all of them — so a
+        # secret on an unrelated branch present in the clone would block this
+        # PR even though it is not part of it. `--log-opts` restricts the walk
+        # to the PR's own delta.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           "${RUNNER_TEMP}/gitleaks" detect \
             --config .gitleaks.toml \
             --redact \
+            --log-opts="--no-merges ${BASE_SHA}..${HEAD_SHA}" \
             --report-format sarif \
             --report-path gitleaks.sarif \
             --exit-code 1
@@ -91,12 +102,6 @@ jobs:
       - name: Scan skills
         run: |
           set -euo pipefail
-          # Nothing to scan until the first plugin lands — skip cleanly so the
-          # gate is green on an empty repo rather than erroring on no input.
-          if [ -z "$(find plugins -mindepth 1 -maxdepth 1 -type d 2>/dev/null)" ]; then
-            echo "No plugins/ entries to scan — skipping Skillspector."
-            exit 0
-          fi
           skillspector scan plugins \
             --no-llm \
             --baseline .skillspector-baseline.yaml \

@@ -2,7 +2,7 @@
 """Structural validator for commerce-ai-plugins.
 
 Enforces the repository's directory-layout and naming conventions that no
-general-purpose tool can check. Content-level
+general-purpose tool can check (see GATES.md § "Job 4"). Content-level
 validation of manifests is handled separately by check-jsonschema.
 
 Checks, per plugin under ``plugins/``:
@@ -17,6 +17,8 @@ Checks, per plugin under ``plugins/``:
      ``license`` (string), ``compatibility`` (string, 1-500), ``metadata``
      (map of string→string), and ``allowed-tools`` (space-separated string).
   5. The plugin has a matching entry in the root ``CODEOWNERS`` file.
+  6. Every path in the plugin's marketplace ``skills[]`` array resolves to an
+     existing skill directory (schema checks the path format; this checks it exists).
 
 Exits 0 when clean, 1 when any error is found. Uses the standard library plus
 PyYAML for spec-accurate frontmatter parsing.
@@ -24,6 +26,7 @@ PyYAML for spec-accurate frontmatter parsing.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -207,6 +210,31 @@ def check_skill_frontmatter(md_rel: str, dir_name: str, text: str) -> list[str]:
     return errors
 
 
+def marketplace_skills_by_source(root: Path) -> dict[str, list[str]]:
+    """Map each marketplace plugin's ``source`` to its declared ``skills[]`` paths.
+
+    Returns an empty map if ``marketplace.json`` is missing or unparseable — the
+    schema validator (check-jsonschema) owns manifest well-formedness; this
+    structural pass only resolves the declared paths it can read.
+    """
+    manifest = root / ".claude-plugin" / "marketplace.json"
+    if not manifest.is_file():
+        return {}
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    result: dict[str, list[str]] = {}
+    for entry in data.get("plugins", []):
+        if not isinstance(entry, dict):
+            continue
+        source = entry.get("source")
+        skills = entry.get("skills")
+        if isinstance(source, str) and isinstance(skills, list):
+            result[source.rstrip("/")] = [s for s in skills if isinstance(s, str)]
+    return result
+
+
 def codeowners_patterns(root: Path) -> list[str]:
     """Return the leading path pattern of every non-comment CODEOWNERS entry
     that also assigns at least one owner."""
@@ -237,7 +265,9 @@ def has_codeowners_entry(plugin_name: str, patterns: list[str]) -> bool:
     return False
 
 
-def validate_plugin(plugin_dir: Path, patterns: list[str]) -> list[str]:
+def validate_plugin(
+    plugin_dir: Path, patterns: list[str], declared_skills: list[str]
+) -> list[str]:
     """Validate a single plugin directory; return a list of human-readable errors."""
     errors: list[str] = []
     name = plugin_dir.name
@@ -283,6 +313,15 @@ def validate_plugin(plugin_dir: Path, patterns: list[str]) -> list[str]:
     if not has_codeowners_entry(name, patterns):
         errors.append(f"{rel}: no matching entry in CODEOWNERS")
 
+    # 6. Declared marketplace skills resolve to existing directories.
+    for skill_path in declared_skills:
+        resolved = (plugin_dir / skill_path).resolve()
+        if plugin_dir.resolve() not in resolved.parents or not resolved.is_dir():
+            errors.append(
+                f"{rel}: marketplace skills[] path {skill_path!r} does not resolve to a "
+                f"skill directory under the plugin"
+            )
+
     return errors
 
 
@@ -290,16 +329,17 @@ def main() -> int:
     root = repo_root()
     plugins_root = root / "plugins"
     if not plugins_root.is_dir():
-        # No plugins yet — nothing to validate. Pass cleanly rather than
-        # blocking CI on an empty repo.
-        print("No plugins/ directory — nothing to validate.")
-        return 0
+        print("error: plugins/ directory not found", file=sys.stderr)
+        return 1
 
     patterns = codeowners_patterns(root)
+    skills_by_source = marketplace_skills_by_source(root)
     errors: list[str] = []
     plugin_dirs = sorted(p for p in plugins_root.iterdir() if p.is_dir())
     for plugin_dir in plugin_dirs:
-        errors.extend(validate_plugin(plugin_dir, patterns))
+        source_key = f"./plugins/{plugin_dir.name}"
+        declared_skills = skills_by_source.get(source_key, [])
+        errors.extend(validate_plugin(plugin_dir, patterns, declared_skills))
 
     if errors:
         print(f"Plugin structural validation FAILED ({len(errors)} issue(s)):\n")
