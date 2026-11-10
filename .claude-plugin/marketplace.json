@@ -7,5 +7,25 @@
   "metadata": {
     "description": "AI plugins for SAP Commerce solutions. Extend your AI coding agent with Commerce-specific workflows and domain knowledge to build faster."
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "opf-configuration",
+      "source": "./plugins/opf-configuration",
+      "description": "Provision and validate SAP OPF-Plus PSP integrations against a pre-production tenant with sandbox PSP credentials.",
+      "keywords": [
+        "sap",
+        "commerce",
+        "opf",
+        "payment",
+        "psp",
+        "integration"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/SAP/commerce-ai-plugins/tree/main/plugins/opf-configuration",
+      "repository": "https://github.com/SAP/commerce-ai-plugins",
+      "skills": [
+        "./skills/opf-psp-integration"
+      ]
+    }
+  ]
 }
