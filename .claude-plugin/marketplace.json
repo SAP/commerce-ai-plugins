@@ -1,11 +1,11 @@
 {
   "name": "sap-commerce-ai-plugins",
   "owner": {
-    "name": "SAP",
+    "name": "SAP Commerce Cloud",
     "url": "https://github.com/SAP/commerce-ai-plugins"
   },
   "metadata": {
-    "description": "AI plugins for SAP Commerce solutions. Extend your AI coding agent with Commerce-specific workflows and domain knowledge to build faster."
+    "description": "AI plugins for SAP Commerce Cloud and related SAP Commerce products. Extend your AI coding agent with product-specific workflows and domain knowledge to build solutions."
   },
   "plugins": [
     {

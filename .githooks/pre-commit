@@ -1,0 +1,84 @@
+#!/bin/sh
+# commerce-ai-plugins — pre-commit hook
+#
+# Local mirror of the CI gitleaks gate (.github/workflows/ci.yml). Scans the
+# STAGED changes for secrets and the internal-content rules in .gitleaks.toml
+# before the commit is created — the SAME config CI uses, so the rules live in
+# exactly one place.
+#
+# Activate once per clone:  git config core.hooksPath .githooks
+# Emergency bypass:         git commit --no-verify   (CI still enforces the gate)
+
+set -eu
+
+CONFIG=".gitleaks.toml"
+
+# gitleaks is REQUIRED locally: a missing scanner must not silently let secrets
+# through, so the commit is blocked until it is installed.
+if ! command -v gitleaks >/dev/null 2>&1; then
+    printf '%s\n' \
+        "❌ gitleaks not found — commit blocked." \
+        "   The local secret scan is required. Install gitleaks and try again:" \
+        "      macOS:  brew install gitleaks" \
+        "      Go:     go install github.com/gitleaks/gitleaks/v8@latest" \
+        "      Or:     https://github.com/gitleaks/gitleaks/releases" \
+        "   Emergency bypass (discouraged): git commit --no-verify" >&2
+    exit 1
+fi
+
+if ! command -v python3 >/dev/null 2>&1; then
+    printf '%s\n' "python3 not found — commit blocked. Install Python 3 to format scan results." >&2
+    exit 1
+fi
+
+# JSON reports work with the CI-pinned gitleaks version. --redact keeps secret
+# values out of the report; the formatter prints only locations and rule metadata.
+report="$(mktemp)"
+errlog="$(mktemp)"
+trap 'rm -f "$report" "$errlog"' EXIT
+
+set +e
+gitleaks git --staged \
+    --config "$CONFIG" \
+    --redact --no-banner --no-color --log-level error \
+    --report-format json \
+    --report-path "$report" 2>"$errlog"
+status=$?
+set -e
+
+if [ "$status" -eq 0 ]; then
+    exit 0
+fi
+
+if [ -s "$report" ] && python3 - "$report" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as report:
+    findings = json.load(report)
+if not isinstance(findings, list) or not findings:
+    raise SystemExit(1)
+print("\nCommit blocked — gitleaks found secrets or internal content in staged changes:\n")
+for finding in findings:
+    print(f"  {finding.get('File')}:{finding.get('StartLine')} [{finding.get('RuleID')}]")
+    print(f"      {finding.get('Description', '')}")
+PY
+then
+    printf '%s\n' \
+        "How to fix:" \
+        "   • Remove the flagged value, or remove the internal-only reference it points at." \
+        "   • Re-stage the file (git add) and commit again." \
+        "" \
+        "This is the same scan the CI security gate runs on your PR." \
+        "Emergency bypass (discouraged): git commit --no-verify" >&2
+    exit 1
+fi
+
+# Scanner or report-format errors must not permit an unscanned commit.
+printf '\n%s\n' "⚠️  gitleaks could not complete the local scan — your staged changes were NOT scanned:" >&2
+sed 's/^/   /' "$errlog" >&2
+printf '%s\n' \
+    "" \
+    "   Commit blocked. Fix gitleaks (see the error above) and try again." \
+    "   The CI security gate will also scan this change on your PR." >&2
+exit 1

@@ -1,0 +1,98 @@
+{
+  // Configuration for the hosted Renovate GitHub App.
+  // A repository administrator must enable the App for dependency updates.
+  // Custom managers track tool versions embedded in the CI workflow.
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":dependencyDashboard"
+  ],
+  "minimumReleaseAge": "3 days",
+  "schedule": ["before 7am on Monday"],
+  "rebaseWhen": "behind-base-branch",
+  "prCreation": "immediate",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 5,
+  // Let Renovate verify checks before merging; do not delegate to GitHub's
+  // native automerge while required CI status checks are not configured.
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "schedule": []
+  },
+  "customManagers": [
+    {
+      "description": "Track the pinned gitleaks release in the CI workflow",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "GITLEAKS_VERSION=\"(?<currentValue>[\\d.]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "gitleaks/gitleaks",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "description": "Track the pinned Skillspector release installed via pip",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "skillspector\\.git@(?<currentValue>v[\\d.]+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "NVIDIA/skillspector"
+    },
+    {
+      "description": "Track Python packages pinned in CI pip install steps",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "pip install (?<depName>check-jsonschema|pyyaml)==(?<currentValue>[\\d.]+)"
+      ],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "Track the Python version used by setup-python",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "python-version:\\s*['\"]?(?<currentValue>\\d+\\.\\d+)['\"]?"
+      ],
+      "datasourceTemplate": "python-version",
+      "versioningTemplate": "python",
+      "depNameTemplate": "python"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group and auto-merge all non-major updates into a single PR",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "groupName": "All non-major updates",
+      "groupSlug": "all-minor-patch",
+      "automerge": true,
+      "automergeStrategy": "squash",
+      "platformAutomerge": false
+    },
+    {
+      "description": "Auto-merge GitHub Releases updates (gitleaks, Skillspector)",
+      "matchDatasources": ["github-releases"],
+      "automerge": true,
+      "automergeStrategy": "squash",
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Skillspector updates",
+      "matchDepNames": ["NVIDIA/skillspector"],
+      "groupName": "Skillspector",
+      "groupSlug": "skillspector"
+    },
+    {
+      "description": "Require Dependency Dashboard approval for all major updates",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "platformAutomerge": false
+    }
+  ]
+}
