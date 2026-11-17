@@ -57,9 +57,9 @@ GitHub organization.
 
 ## Security / Disclosure
 
-If you find any bug that may be a security problem, see our
-[security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) on how to
-report it. Please do not create GitHub issues for security-related doubts or problems.
+See our [security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) on how
+to report potential security issues. Please do not create GitHub issues for
+security-related doubts or problems.
 
 ## Code of Conduct
 
