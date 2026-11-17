@@ -21,13 +21,13 @@ CLIs, which expose product capabilities as tools that AI agents can call.
 
 | Plugin | Description |
 | --- | --- |
-| [opf-configuration](plugins/opf-configuration/README.md) | Provision and validate SAP OPF-Plus PSP integrations against a pre-production tenant with sandbox PSP credentials. |
+| [opf-configuration](plugins/opf-configuration/README.md) | Provision and validate SAP Commerce Cloud, open payment framework-Plus PSP integrations against a pre-production tenant with sandbox PSP credentials. |
 
 ## Download and Installation
 
 This repository is also a plugin marketplace. A **plugin** is a collection of one or more skills.
 
-Setup depends on the AI agent you use:
+The setup depends on which AI agent you use:
 
 - **For Claude Code**: in your terminal, run `claude plugin marketplace add SAP/commerce-ai-plugins` to add the marketplace, then install a selected plugin, for example `claude plugin install opf-configuration@sap-commerce-ai-plugins`
 
@@ -51,9 +51,13 @@ External pull requests are not accepted; please open a
 [GitHub issue](https://github.com/SAP/commerce-ai-plugins/issues) instead. See our
 [Contribution Guidelines](CONTRIBUTING.md) for details.
 
+SAP developers: contribution guidance, publishing instructions, and internal-only
+material are maintained in the same-named repository in SAP's internal Commerce
+GitHub organization.
+
 ## Security / Disclosure
 
-If you find any bug that may be a security problem, please follow our instructions in our
+If you find any bug that may be a security problem, see our
 [security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) on how to
 report it. Please do not create GitHub issues for security-related doubts or problems.
 
