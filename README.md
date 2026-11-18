@@ -5,8 +5,8 @@
 ## Description
 
 `commerce-ai-plugins` is a collection of AI plugins for building on
-SAP Commerce Cloud and related SAP Commerce products, including Public Cloud and
-cloud ERP edition solutions, SAP Commerce, and storefronts.
+SAP Commerce Cloud, including Public Cloud and cloud ERP edition solutions, and
+related storefronts.
 
 The plugins bundle agent assets that extend AI coding agents with
 product-specific workflows and domain knowledge. Skills follow the open
