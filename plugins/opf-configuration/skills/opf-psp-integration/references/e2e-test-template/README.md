@@ -11,7 +11,7 @@ Tests are written in business / end-to-end language. Execute them through the st
 
 ## How to Use This Template
 
-1. **Copy the entire `e2e-test-template/` directory** to a working location for the specific PSP onboarding (a new doc set in your tracking Confluence space, a branch in the PSP project, etc.). Do not edit this template directly.
+1. **Copy the entire `e2e-test-template/` directory** to a working location for the specific PSP onboarding. Do not edit this template directly.
 2. **Identify PSP capabilities** before starting. Skip non-applicable files / subsections entirely (see "PSP-Capability Skip Guide" below).
 3. **Fill the "Test Data" field** in every applicable test case with PSP-specific sandbox values (test cards, amounts, currencies, redirect-APM choices, etc.) before execution.
 4. **Execute end-to-end through the storefront** unless a test case explicitly calls for direct API invocation.
@@ -20,7 +20,7 @@ Tests are written in business / end-to-end language. Execute them through the st
     - **PSP-side state** — verifiable via PSP dashboard or PSP query API
     - **Webhook delivery** — notification received, signature verifies, payload references the right transaction
     - **OPF state (via OPF Workbench)** — payment transaction status, saved payment method records, audit log entries — all verified in OPF Workbench, not by querying the database directly
-6. **Record `Pass/Fail` and `Notes`** in each test case as you run it. Attach screenshots / payloads / Jira links in `Notes` for any failure.
+6. **Record `Pass/Fail` and `Notes`** in each test case as you run it.
 7. **Complete the Sign-Off Checklist** at the bottom of this README before declaring the PSP integration ready.
 
 The canonical worked example of the 11-field test case structure used throughout this template is **`01-authorization.md` → test case `1.1.1`**. Read it first.
@@ -119,7 +119,6 @@ All test cases. Tick `Pass` / `Fail` as you go, or `Skip` for cases that do not 
 Complete before declaring the PSP integration ready.
 
 - [ ] All applicable test cases (per the PSP-Capability Skip Guide above) are **Pass** in their respective files.
-- [ ] Any failures have linked Jira tickets recorded in the test case's `Notes` field.
 - [ ] No orphan saved payment method records left in OPF Workbench after the tokenization tests (check the saved card listing in OPF Workbench and the PSP dashboard manually).
 - [ ] Storefront-level UX verified for all consumer-facing flows: saved card list, redirect APM return page, decline error messages, 3DS challenge UI.
 - [ ] If incremental authorization is in scope: OPF's recorded authorized amount matches the PSP's held amount after every increment (case 6.1.1), and a capture above the original authorized amount succeeds (case 6.1.2).

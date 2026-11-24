@@ -95,7 +95,7 @@ def main():
         return
 
     lines += [
-        f"❌ **{len(findings)} finding(s).** This gate blocks the PR until they are resolved.",
+        f"**{len(findings)} finding(s).** Review the findings below; CI checks are currently informational.",
         "",
         "| Severity | Rule | Location | Details |",
         "| --- | --- | --- | --- |",

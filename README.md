@@ -51,10 +51,6 @@ External pull requests are not accepted; please open a
 [GitHub issue](https://github.com/SAP/commerce-ai-plugins/issues) instead. See our
 [Contribution Guidelines](CONTRIBUTING.md) for details.
 
-SAP developers: contribution guidance, publishing instructions, and internal-only
-material are maintained in the same-named repository in SAP's internal Commerce
-GitHub organization.
-
 ## Security / Disclosure
 
 See our [security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) on how

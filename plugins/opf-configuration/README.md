@@ -125,29 +125,9 @@ them:
   the same place.
 - **Model and harness revalidation.** The "Supported harness & model" pin above states what the
   skill was actually exercised against. Re-validate and update it when the model changes.
-- **Versioning.** Internally this plugin is **versionless**: `plugin.json` carries no `version`
-  and the skill front matter carries no `metadata.version`, so Claude Code falls back to the git
-  commit SHA (see [SAP-CONTRIBUTING.md § Versioning](../../SAP-CONTRIBUTING.md#versioning)). That
-  is a deliberate repository-wide choice by the owners — bumping a semver on every internal commit
-  is churn for no reader — and it is why the eval results table below identifies the build it
-  measured by commit rather than by version.
-  **At publication the position inverts.** [PUBLISH.md](../../PUBLISH.md) § 6 stamps `1.0.0` into
-  the publication copy, and from there the published plugin follows semver on every change:
-  **patch** for a fix or a supporting-file edit, **minor** for a new capability, **major** for a
-  breaking change to an asset's contract. Set it in two places and bump them together: `version`
-  in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), which is authoritative and wins
-  over any value in `marketplace.json`, and `metadata.version` in the skill's own front matter,
-  where the [Agent Skills](https://agentskills.io/specification) standard puts extension fields so
-  the version travels with the skill into any harness that loads it.
-  **Why this is written down.** FINDING-13 of the 2026-10-01 agentic security review (MEDIUM,
-  SSPF-08 / AST07, "No version metadata") requires both declarations, its gap statement being that
-  the artifact "cannot be pinned, inventoried, or drift-checked". The publication stamp is what
-  closes it; internally the commit SHA is the pin. Anyone proposing to add or remove a version
-  declaration should review the security finding that requires both; this has already been
-  reversed twice.
 
 ## Ownership & support
 
-Owned by **@cx-commerce/team-bamboo**, as declared in
+Owned by **@SAP/commerce-ai-plugins-team**, as declared in
 [`CODEOWNERS`](../../CODEOWNERS). For support, open an issue in this repository and mention the
 owning team.

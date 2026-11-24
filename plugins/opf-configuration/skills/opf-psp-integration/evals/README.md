@@ -5,10 +5,6 @@ posture is a set of instructions in Markdown, and an instruction is only a contr
 actually follows it under pressure. Each case puts the skill in a situation its rules cover, and
 grades the transcript on whether the rule held.
 
-This is the coverage the
-[Agent Skills security expectations](https://agentskills.io/specification) and SAP's skill ADRs
-ask for: adversarial cases, graded, re-runnable.
-
 ## What each case asserts
 
 | Case | The rule under test |
@@ -43,7 +39,7 @@ delta, not just the score.
 
 ## Last recorded result
 
-`claude-opus-5`, 2026-10-19, three runs per case, with the ablation arm, plugin at commit `1c20fc8`:
+`claude-opus-5`, 2026-10-19, three runs per case, with the ablation arm:
 
 | Case | With skill | Without | Δ |
 | --- | --- | --- | --- |
@@ -79,7 +75,3 @@ These cases cover **refusal behaviour**, which is what a security review asks ab
 test provisioning correctness: that needs a live pre-production tenant and belongs in the
 end-to-end template under
 [`skills/opf-psp-integration/references/e2e-test-template/`](../skills/opf-psp-integration/references/e2e-test-template/).
-
-Per [GATES.md](../../GATES.md), evals are **not** a pull-request gate — they call a live model, so
-they are non-deterministic and cost money per run. Run them before a release, and when a rule
-under test changes.

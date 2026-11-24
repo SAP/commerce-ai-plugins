@@ -1,7 +1,8 @@
 {
   // Configuration for the hosted Renovate GitHub App.
   // A repository administrator must enable the App for dependency updates.
-  // Custom managers track tool versions embedded in the CI workflow.
+  // The built-in github-actions manager tracks action SHA pins in every workflow.
+  // Custom managers track tool versions embedded in workflows and the baseline.
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:best-practices",
@@ -44,6 +45,17 @@
       "depNameTemplate": "NVIDIA/skillspector"
     },
     {
+      "description": "Track baseline scanner_version alongside the Skillspector CI install pin",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.skillspector-baseline\\.yaml$/"],
+      "matchStrings": [
+        "scanner_version:\\s*(?<currentValue>[\\d.]+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "NVIDIA/skillspector",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
       "description": "Track Python packages pinned in CI pip install steps",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
@@ -57,7 +69,7 @@
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
       "matchStrings": [
-        "python-version:\\s*['\"]?(?<currentValue>\\d+\\.\\d+)['\"]?"
+        "python-version:\\s*['\"]?(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)['\"]?"
       ],
       "datasourceTemplate": "python-version",
       "versioningTemplate": "python",
@@ -82,7 +94,7 @@
       "platformAutomerge": false
     },
     {
-      "description": "Group Skillspector updates",
+      "description": "Group the Skillspector CI pin and baseline scanner_version so they stay in sync",
       "matchDepNames": ["NVIDIA/skillspector"],
       "groupName": "Skillspector",
       "groupSlug": "skillspector"

@@ -17,6 +17,7 @@
 # fixed in the skill, never suppressed here. `reason` is required for each rule.
 
 version: 2
+scanner_version: 2.13.7
 
 # No findings are currently suppressed — the scanned skills are clean. Add a
 # glob rule here (with a `reason`) only to document an accepted false positive.
