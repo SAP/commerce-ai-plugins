@@ -17,7 +17,7 @@ For notifications, Adyen sends JSON webhooks with HMAC signature verification. N
 | Key | Sensitive | Purpose |
 |-----|-----------|---------|
 | themeID | false | Adyen checkout theme ID |
-| merchantCode | false | Adyen merchant account code |
+| merchantCode | false | Adyen merchant account code (e.g., SAPCOM_STAGE_GATEWAY) |
 | checkoutPaymentHost | false | Adyen checkout API host (e.g., checkout-test.adyen.com) |
 | hostedPaymentPageHost | false | Adyen hosted page host (e.g., test.adyen.com) |
 | standardPaymentHost | false | Adyen standard payment API host (e.g., pal-test.adyen.com) |

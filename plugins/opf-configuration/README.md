@@ -128,6 +128,6 @@ them:
 
 ## Ownership & support
 
-Owned by **@SAP/commerce-ai-plugins-team**, as declared in
+Owned by **@SAP/team-bamboo**, as declared in
 [`CODEOWNERS`](../../CODEOWNERS). For support, open an issue in this repository and mention the
 owning team.

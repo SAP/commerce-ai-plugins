@@ -6,8 +6,10 @@
 # Any match fails the CI check (`--exit-code 1`); checks are currently informational
 # and are not required for merge. The opt-in local hook still blocks commits.
 #
-# Host-reference scope: non-public source-control hosts must not appear in
-# published content. Public GitHub URLs are expected and allowed.
+# Host-reference scope: this is the PUBLIC repo. The host mistake it must catch
+# is a stray reference to the INTERNAL host github.tools.sap — internal assets
+# must never leak into published content. The public host github.com is expected
+# and allowed everywhere.
 
 title = "commerce-ai-plugins gitleaks config"
 
@@ -19,7 +21,7 @@ useDefault = true
 
 [[rules]]
 id = "internal-github-host"
-description = "Non-public source-control host reference — must not appear in published content"
+description = "Internal GitHub host reference (github.tools.sap) — internal assets must never leak into the public repo; the public host github.com is allowed everywhere"
 regex = '''(?i)https?://(www\.)?github\.tools\.sap/'''
 tags = ["sap-internal", "internal-host"]
 

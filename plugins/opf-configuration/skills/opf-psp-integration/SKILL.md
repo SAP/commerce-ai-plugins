@@ -251,8 +251,9 @@ stands on its own.
 
 **No OPF tenant credential value is ever entered into this conversation.** The skill reads the
 tenant connection details from the shell environment. Nothing is pasted into chat, so no secret
-value enters the model's context or the session transcript. Do not offer to accept a secret value
-in chat as a fallback; if something is missing, the user exports it and re-runs.
+value enters the model's context or the session transcript — which is what SAP's production-use
+guidance for AI coding tools requires. Do not offer to accept a secret value in chat as a fallback; if something is missing, the
+user exports it and re-runs.
 
 This covers the `OPF_*` tenant values below. **PSP-side secrets are a separate class** —
 API keys, HMAC signing keys, PSP OAuth secrets — and they are handled the same way, in
