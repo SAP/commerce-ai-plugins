@@ -2,6 +2,8 @@
 name: opf-psp-integration
 description: Provision a new PSP integration on a pre-production OPF-Plus tenant. Opens with an AI-guided onboarding conversation, reads OPF connection details from the shell environment, gathers PSP details, presents an enterprise-aware provisioning plan for review, then calls OPF endpoints directly to create, update and where necessary delete the account group, account, variables, authentications, and mapping configurations — reporting each resource as it is provisioned — and finally generates an end-to-end test template covering the full payment lifecycle. Strictly scoped to a pre-production OPF tenant with sandbox PSP credentials and sandbox PSP endpoints — it refuses a production tenant or a production PSP key outright, with no override, because production payment credentials must not be handled by an AI coding tool. Within that scope it may drive the PSP sandbox directly (initiate, capture, refund, cancel, external-transaction recording) to verify a mapping.
 license: Apache-2.0
+metadata:
+  version: "1.0.0"
 allowed-tools: Read Write WebFetch Bash(curl:*) Bash(jq:*) Bash(git:*) Bash(python3:*) Bash(umask:*) Bash(mktemp:*) Bash(chmod:*) Bash(rm:*) Bash(printf:*) Bash(echo:*) Bash(cat:*) Bash(head:*) Bash(grep:*) Bash(awk:*) Bash(tr:*)
 compatibility: Validated on Claude Code with claude-opus-5; skills written for one model can break on the next, so re-validate before relying on it elsewhere. Requires network access to an SAP OPF-Plus tenant, its OAuth token endpoint, and the configured PSP. Credentials are read from exported shell variables, never from the conversation. Designed for Claude Code (or similar products).
 ---

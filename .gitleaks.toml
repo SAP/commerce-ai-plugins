@@ -3,7 +3,8 @@
 # Extends the built-in gitleaks rule set (secrets, tokens, keys, certificates)
 # with SAP-specific content rules.
 #
-# Any match is a HARD BLOCK — the workflow runs `gitleaks detect ... --exit-code 1`.
+# Any match fails the CI check (`--exit-code 1`); checks are currently informational
+# and are not required for merge. The opt-in local hook still blocks commits.
 #
 # Host-reference scope: this is the PUBLIC repo. The host mistake it must catch
 # is a stray reference to the INTERNAL host github.tools.sap — internal assets
@@ -32,7 +33,6 @@ tags = ["sap-internal", "external-storage"]
 
 [[rules]]
 id = "sap-inumber"
-description = "SAP personal identifier (I-number) — strictly prohibited in published content"
-regex = '''\bI[0-9]{6}\b'''
+description = "SAP personal identifier (I/D/C-number) — strictly prohibited in published content"
+regex = '''(?i)\b[IDC][0-9]{6}\b'''
 tags = ["sap-internal", "pii"]
-

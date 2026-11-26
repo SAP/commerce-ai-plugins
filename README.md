@@ -1,29 +1,35 @@
-# commerce-ai-plugins
+# SAP Commerce Cloud AI Plugins
 
 [![REUSE status](https://api.reuse.software/badge/github.com/SAP/commerce-ai-plugins)](https://api.reuse.software/info/github.com/SAP/commerce-ai-plugins)
 
 ## Description
 
-`commerce-ai-plugins` is a collection of AI plugins for building on the
-SAP Commerce family — SAP Commerce Cloud in the Public Cloud; SAP Commerce Cloud, cloud ERP edition; SAP Commerce and Spartacus storefronts.
+`commerce-ai-plugins` is a collection of AI plugins for building on
+SAP Commerce Cloud, including Public Cloud and cloud ERP edition solutions, and
+related storefronts.
 
 The plugins bundle agent assets that extend AI coding agents with
-SAP Commerce-specific workflows and domain knowledge. Plugins work across a wide range of AI tools, including Claude Code, Cursor, GitHub Copilot, OpenAI Codex, and [many others](https://agentskills.io/clients).
+product-specific workflows and domain knowledge. Skills follow the open
+[Agent Skills](https://agentskills.io) format, which can be loaded by Claude Code,
+Cursor, GitHub Copilot, OpenAI Codex, and [other clients](https://agentskills.io/clients).
+See each plugin's README for its tested harness and model.
 
-The agent skills in these plugins are designed to work alongside SAP Commerce MCP servers or CLIs, which expose SAP Commerce capabilities as tools that AI agents can call.
+The agent skills in these plugins are designed to work alongside MCP servers or
+CLIs, which expose product capabilities as tools that AI agents can call.
 
 ## Available Plugins
 
-No plugins are published yet. Plugins are added over time; once published, each appears
-in the marketplace and can be installed as shown below.
+| Plugin | Description |
+| --- | --- |
+| [opf-configuration](plugins/opf-configuration/README.md) | Provision and validate SAP Commerce Cloud, open payment framework-Plus PSP integrations against a pre-production tenant with sandbox PSP credentials. |
 
 ## Download and Installation
 
-This repository is also a plugin marketplace. A **plugin** is a collection of one or more skills; this marketplace ships several plugins.
+This repository is also a plugin marketplace. A **plugin** is a collection of one or more skills.
 
-Setup depends on the AI agent you use:
+The setup depends on which AI agent you use:
 
-- **For Claude Code**: in your terminal, run `claude plugin marketplace add SAP/commerce-ai-plugins` to add the marketplace, then install a selected plugin, for example `claude plugin install <plugin>@commerce-ai-plugins`
+- **For Claude Code**: in your terminal, run `claude plugin marketplace add SAP/commerce-ai-plugins` to add the marketplace, then install a selected plugin, for example `claude plugin install opf-configuration@sap-commerce-ai-plugins`
 
 - **For other AI agents**: Skills follow the [Agent Skills](https://agentskills.io) open standard. Consult your agent's documentation for how to load them:
 
@@ -47,14 +53,9 @@ External pull requests are not accepted; please open a
 
 ## Security / Disclosure
 
-If you find any bug that may be a security problem, please follow our instructions in our
-[security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) on how to
-report it. Please do not create GitHub issues for security-related doubts or problems.
-
-## Additional Information
-
-SAP developers: the SAP developer contribution guide, the publishing process, and
-internal-only material such as threat-modeling guidance are maintained in the same-named repository in SAP's internal Commerce GitHub organization.
+See our [security policy](https://github.com/SAP/.github/blob/main/SECURITY.md) on how
+to report potential security issues. Please do not create GitHub issues for
+security-related doubts or problems.
 
 ## Code of Conduct
 

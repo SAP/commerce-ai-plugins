@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SAP/commerce-ai-plugins/.github/schemas/plugin.schema.json",
   "title": "Claude plugin manifest (plugin.json)",
-  "description": "Schema for plugins/*/.claude-plugin/plugin.json. Required field: name.",
+  "description": "Schema for plugins/*/.claude-plugin/plugin.json. Required fields: name, description, version.",
   "type": "object",
   "required": ["name", "description", "version"],
   "properties": {
@@ -38,6 +38,16 @@
     "keywords": {
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
+    },
+    "skills": {
+      "description": "Relative paths to the skill directories provided by this plugin (e.g. ./skills/<slug>).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^\\./skills/[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
     },
     "metadata": { "type": "object" }
   }

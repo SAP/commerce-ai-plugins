@@ -5,6 +5,14 @@
 # the internal slug (@cx-commerce/team-bamboo) does not automatically carry over.
 # The team must also have read access to this repository for the rule to take effect.
 
+# Repository maintainers own CI, security configuration, and otherwise unclaimed files.
+# More specific plugin ownership rules below take precedence.
+*                           @SAP/commerce-ai-plugins-team
+/.github/                   @SAP/commerce-ai-plugins-team
+/.githooks/                  @SAP/commerce-ai-plugins-team
+/.gitleaks.toml              @SAP/commerce-ai-plugins-team
+/.skillspector-baseline.yaml @SAP/commerce-ai-plugins-team
+
 # opf-configuration — owned by the Open Payment Framework (OPF) team.
 #
 # BLOCKER: @SAP/team-bamboo does not exist in the SAP GitHub org as of Nov 10, 2026.
@@ -17,5 +25,4 @@
 #   3. Replace the placeholder below with the confirmed slug
 #   Owner of this action: Kamil Korzekwa / OPF team lead
 #
-/plugins/opf-configuration/  @SAP/commerce-ai-plugins-team  # INTERIM — replace with OPF team slug once created
-
+/plugins/opf-configuration/  @SAP/team-bamboo

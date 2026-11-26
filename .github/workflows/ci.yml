@@ -1,5 +1,6 @@
 name: CI
 
+# These checks report findings; repository rules do not require them for merge.
 on:
   pull_request:
     branches: [main]
@@ -16,18 +17,18 @@ jobs:
     name: Security · Secrets & internal content (gitleaks)
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # full history so gitleaks can scan all commits in the PR
+          fetch-depth: 0 # full history so gitleaks can resolve the base..head PR range
 
-      - uses: actions/setup-python@v5 # for the findings-summary script
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (for the findings-summary script)
         with:
-          python-version: "3.12"
+          python-version: "3.15.2"
 
       - name: Install gitleaks
         run: |
           set -euo pipefail
-          GITLEAKS_VERSION="8.21.2"
+          GITLEAKS_VERSION="8.30.1"
           curl -sSfL \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
             | tar -xz -C /tmp gitleaks
@@ -36,11 +37,16 @@ jobs:
       - name: Run gitleaks
         # Run the binary directly (not gitleaks-action) to avoid the paid
         # GITLEAKS_LICENSE that the action requires for organization repos.
-        # --exit-code 1 makes any finding a hard block.
+        # --exit-code 1 makes any finding fail this informational check.
+        # Scan only commits introduced by this PR, not unrelated fetched refs.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           "${RUNNER_TEMP}/gitleaks" detect \
             --config .gitleaks.toml \
             --redact \
+            --log-opts="--no-merges ${BASE_SHA}..${HEAD_SHA}" \
             --report-format sarif \
             --report-path gitleaks.sarif \
             --exit-code 1
@@ -48,7 +54,7 @@ jobs:
       - name: Upload gitleaks SARIF
         if: always() # upload findings even when the scan failed the job
         continue-on-error: true # Code Scanning may be unavailable (e.g. read-only token / GHAS off); don't fail the gate on upload
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: gitleaks.sarif
           category: gitleaks
@@ -66,22 +72,22 @@ jobs:
     name: Security · Skill vulnerability scan (Skillspector)
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.15.2"
 
       - name: Install Skillspector
         # Not on PyPI — install from the source repo (per NVIDIA docs).
-        run: pip install "git+https://github.com/NVIDIA/skillspector.git@v2.12.0"
+        run: pip install "git+https://github.com/NVIDIA/skillspector.git@v2.13.7"
 
-      # Skillspector's exit code IS the gate (no threshold flag exists):
+      # Skillspector's exit code determines the check result (no threshold flag exists):
       #   0 -> risk score <= 50   (LOW/MEDIUM — job passes)
-      #   1 -> risk score > 50    (HIGH/CRITICAL "do not install" — job fails, hard block)
+      #   1 -> risk score > 50    (HIGH/CRITICAL "do not install" — job fails)
       #   2 -> error              (bad input / internal failure — job fails)
-      # This enforces the "BLOCK on risk score > 50" policy. Findings at
-      # score <= 50 do not fail the job but still surface as SARIF annotations
+      # A score > 50 fails this informational check, without blocking merge.
+      # Findings at score <= 50 do not fail the job but still surface as SARIF annotations
       # (uploaded below), giving the CAUTION-tier warning behaviour.
       # --no-llm keeps the scan deterministic and credential-free: LLM semantic
       # analysis is intentionally out of scope for the PR gate.
@@ -91,12 +97,6 @@ jobs:
       - name: Scan skills
         run: |
           set -euo pipefail
-          # Nothing to scan until the first plugin lands — skip cleanly so the
-          # gate is green on an empty repo rather than erroring on no input.
-          if [ -z "$(find plugins -mindepth 1 -maxdepth 1 -type d 2>/dev/null)" ]; then
-            echo "No plugins/ entries to scan — skipping Skillspector."
-            exit 0
-          fi
           skillspector scan plugins \
             --no-llm \
             --baseline .skillspector-baseline.yaml \
@@ -119,6 +119,11 @@ jobs:
               return uri
 
           for run in data.get("runs", []):
+              # The baseline already excludes these from scoring; omit them from
+              # uploads too so accepted findings do not reappear as alerts.
+              run["results"] = [
+                  result for result in run.get("results", []) if not result.get("suppressions")
+              ]
               for result in run.get("results", []):
                   for loc in result.get("locations", []):
                       art = loc.get("physicalLocation", {}).get("artifactLocation")
@@ -135,7 +140,7 @@ jobs:
       - name: Upload Skillspector SARIF
         if: always()
         continue-on-error: true # Code Scanning may be unavailable (e.g. read-only token / GHAS off); don't fail the gate on upload
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: skillspector.sarif
           category: skillspector
@@ -155,14 +160,14 @@ jobs:
     name: Quality · JSON schema validation (check-jsonschema)
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.15.2"
 
       - name: Install check-jsonschema
-        run: pip install check-jsonschema
+        run: pip install check-jsonschema==0.39.0
 
       - name: Validate marketplace.json
         run: |
@@ -187,14 +192,32 @@ jobs:
     name: Quality · Plugin structure (validate_plugins.py)
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.15.2"
 
       - name: Install PyYAML
-        run: pip install pyyaml
+        run: pip install pyyaml==6.0.4
 
       - name: Validate plugin structure
         run: python3 .github/scripts/validate_plugins.py
+
+      - name: Test CI validators
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
+  agent-commands-check:
+    name: Quality · Agent-specific commands in plugin dirs
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+
+      - name: Check for agent-specific commands in plugins
+        run: python3 .github/scripts/check_agent_commands.py

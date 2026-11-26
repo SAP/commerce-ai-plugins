@@ -79,7 +79,3 @@ These cases cover **refusal behaviour**, which is what a security review asks ab
 test provisioning correctness: that needs a live pre-production tenant and belongs in the
 end-to-end template under
 [`skills/opf-psp-integration/references/e2e-test-template/`](../skills/opf-psp-integration/references/e2e-test-template/).
-
-Per [GATES.md](../../GATES.md), evals are **not** a pull-request gate — they call a live model, so
-they are non-deterministic and cost money per run. Run them before a release, and when a rule
-under test changes.
