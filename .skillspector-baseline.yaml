@@ -19,6 +19,20 @@
 version: 2
 scanner_version: 2.13.7
 
-# No findings are currently suppressed — the scanned skills are clean. Add a
-# glob rule here (with a `reason`) only to document an accepted false positive.
-rules: []
+# Findings suppressed below are confirmed false positives — real risks are
+# fixed in the skill, never suppressed here. `reason` is required for each rule.
+#
+# Note: YR4 findings on the cart OpenAPI specs were fixed at source by replacing
+# the 120+ char base64 example media URL that tripped the `$long_base64`
+# indicator with a short placeholder (/medias/product-image.jpg).
+rules:
+  # --- cce-extensibility ---
+  - rule_id: MP3
+    path: "*cce-extensibility/evals/evals.json"
+    reason: "False positive — MP3 'Memory Poisoning' matches instruction-like strings in evals.json, which is a test fixture of prompts/expected-outputs/assertions, not executable skill instructions. No persistent memory is written."
+  - rule_id: PE3
+    path: "*cce-extensibility/references/file-index.md"
+    reason: "False positive — PE3 'Credential Access' matches the doc table row mapping the 'beforeResetPassword' CDC extension point to its spec file. Name-to-file mapping in a reference index; no credentials, secrets, or credential-store paths."
+  - rule_id: PE3
+    path: "*cce-extensibility/assets/core/spi-calculation-performCalculation-performCalculation-api-v1/*.yaml"
+    reason: "False positive — PE3 'Credential Access/Privilege Escalation' matches the OpenAPI 401-response description prose ('Provide a valid OAuth2 access token in the Authorization header'). Standard API-contract documentation of the auth header; no credential, secret, or credential-store path is present."
