@@ -22,30 +22,15 @@ Located in `assets/core/`:
 
 ---
 
-## CDC Identity Extension Points
-
-Located in `assets/cdc/`:
-
-| Extension Point | Description | File |
-|:---|:---|:---|
-| `beforeAccountsLogin` | Before user login | `assets/cdc/cdc_onBeforeAccountsLogin.yaml` |
-| `beforeAccountsRegister` | Before user registration | `assets/cdc/cdc_onBeforeAccountsRegister.yaml` |
-| `beforeResetPassword` | Before password reset | `assets/cdc/cdc_onBeforeResetPassword.yaml` |
-| `beforeSendSMS` | Before SMS is sent (e.g. OTP verification) | `assets/cdc/cdc_onBeforeSendSMS.yaml` |
-| `beforeSetAccountInfo` | Before account info update | `assets/cdc/cdc_onBeforeSetAccountInfo.yaml` |
-| `beforeSetAccountOrganizationInfo` | Before org info update | `assets/cdc/cdc_onBeforeSetAccountOrganizationInfo.yaml` |
-| `beforeSocialLogin` | Before social login (e.g. Google, LinkedIn) | `assets/cdc/cdc_onBeforeSocialLogin.yaml` |
-| `authnResponseEnrichment` | SAML authentication response enrichment | `assets/cdc/cdc_authnResponseEnrichment.yaml` |
-
----
-
 ## Summary
 
-- **7 Core extension points**: 4 cart (before/after creation, before/after operations),
-  1 tax, 2 address (validate + suggest)
-- **8 CDC extension points**: login, register, reset password, SMS, account info,
-  org info, social login, SAML enrichment
-- **Total**: 15 OpenAPI YAML specifications
+- **8 Core extension points**: 4 cart (before/after creation, before/after operations),
+  1 tax, 1 calculation, 2 address (validate + suggest)
+- **Total**: 8 OpenAPI YAML specifications
 
 Only use extension points listed in this index. Do not infer or guess extension points
 from naming patterns or product documentation alone.
+
+CDC identity extension points (login, registration, password reset, etc.) are not bundled
+in this skill. For CDC extensibility, refer to the official SAP Customer Data Cloud
+documentation linked in `references/cce-extensibility-overview.md#official-documentation`.

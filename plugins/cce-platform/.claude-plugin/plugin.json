@@ -1,7 +1,7 @@
 {
   "name": "cce-platform",
   "displayName": "SAP Commerce Cloud, cloud ERP edition",
-  "description": "Answer questions about extension points, and implement Commerce Serverless Functions, Spring Boot side-by-side extensions, and third-party integrations. Covers cloud ERP edition core hooks, such as cart, tax, and address, and SAP Customer Data Cloud identity hooks.",
+  "description": "Answer questions about Core extension points, and implement Commerce Serverless Functions, Spring Boot side-by-side extensions, and third-party integrations. Covers cloud ERP edition Core hooks: cart (before/after creation, before/after operations), tax, calculation, and address (validate, suggest).",
   "author": {
     "name": "SAP Commerce Cloud",
     "url": "https://github.com/SAP/commerce-ai-plugins"

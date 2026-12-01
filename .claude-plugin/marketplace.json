@@ -30,7 +30,7 @@
     {
       "name": "cce-platform",
       "source": "./plugins/cce-platform",
-      "description": "Extend SAP Commerce Cloud, cloud ERP edition (CCE) — explore extension points and implement Commerce Serverless Functions, Spring Boot side-by-side extensions, and third-party integrations. Covers Core hooks (cart, tax, address) and CDC identity hooks.",
+      "description": "Extend SAP Commerce Cloud, cloud ERP edition (CCE) — explore Core extension points and implement Commerce Serverless Functions, Spring Boot side-by-side extensions, and third-party integrations. Covers Core hooks (cart, tax, calculation, address).",
       "keywords": [
         "sap",
         "commerce",

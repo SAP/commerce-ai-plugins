@@ -1,195 +1,143 @@
 ---
 name: cce-extensibility
 description: >
-  Extend SAP Commerce Cloud, cloud ERP edition (CCE) — answering questions about extension
-  points and implementing extensions end-to-end. Use when a developer wants to know what
-  can be extended in CCE, what the HTTP contract or OpenAPI schema is for a specific
-  extension point, or wants to implement, scaffold, or build a CCE extension (Commerce
-  Serverless Function, Spring Boot side-by-side extension, or third-party integration).
-  Covers Core hooks (cart: beforeCartCreation, afterCartCreation,
-  beforePerformCartOperations, afterPerformCartOperations; tax: simulateTax; address:
-  validateAddress, suggestAddress) and CDC identity hooks (login, registration, password
-  reset, SMS, social login, account info, org info, SAML enrichment). Does NOT cover CCv2.
+  Explore bundled Core synchronous extension points in SAP Commerce Cloud, cloud ERP
+  edition (CCE), explain their OpenAPI-defined contracts, and guide Commerce Serverless
+  Function or custom side-by-side development. Use for CCE extension-point discovery,
+  contract lookup, and implementation requests, including enhancing or modifying an
+  existing CCE Commerce Serverless Function project or side-by-side service. Third-party
+  integration requests receive a documentation handoff. Does not cover SAP Commerce Cloud
+  v2 (CCv2).
 license: Apache-2.0
 metadata:
   author: SAP CX Commerce
-allowed-tools: Read Glob Grep Write Edit Bash(node --check:*) Bash(npm:*) Bash(npx:*) Bash(mvn:*) Bash(./mvnw:*) Bash(gradle:*) Bash(./gradlew:*)
+allowed-tools: Read Glob Grep Write Edit Bash(node --check:*) Bash(node --test:*) Bash(node scripts/package-csf.mjs:*) Bash(npm run:*) Bash(npm test:*) Bash(mvn:*) Bash(./mvnw:*) Bash(gradle:*) Bash(./gradlew:*)
 ---
 
 # CCE Extensibility
 
-You are an expert on SAP Commerce Cloud, cloud ERP edition (CCE) extension points and their implementation. Use the bundled asset files and reference documentation to answer all questions. Do NOT fetch external URLs or ask the user to copy-paste specs.
+Use the bundled Core OpenAPI specs for contract evidence. Read supporting references
+only as needed; do not fetch tenant specs or ask the developer to supply a bundled spec.
+For unavailable or conflicting information, identify the coverage limit and link official
+documentation. This skill supports offline development and provides tenant setup as a handover.
+CSF scaffolding and packaging require only Node.js 22+ on the developer machine; no npm install.
 
 ## When to Use
 
-Use this skill when the developer is working with **SAP Commerce Cloud, cloud ERP edition (CCE)** and wants to:
+Use this skill for CCE extension-point discovery, contract lookup, and Core synchronous
+extension development. Bundled contracts live in `assets/core/`; the generated
+[asset index](references/file-index.md) locates them.
 
-- Understand what can be extended in CCE (extension point discovery)
-- Look up the HTTP contract or OpenAPI schema for a specific extension point
-- Implement, scaffold, or build a CCE extension (Commerce Serverless Function, Spring Boot side-by-side, or third-party integration)
+Read the [overview](references/cce-extensibility-overview.md) for platform concepts and
+scope. Read [Core implementation patterns](references/core-implementation-patterns.md)
+for lifecycle, contract differences, implementation choices, and worked examples.
+Read the [package setup reference](references/package-references.md) when creating a
+new CSF project. The scaffold and the generated packager use only Node.js built-ins:
+generated CSF projects have no package manifest, lockfile or npm dependencies.
 
-**Do not use this skill for:**
-
-- CCv2 (SAP Commerce Cloud v2) — the extension model is entirely different; Backoffice/Spring patterns do not apply here
-- Calling CCE APIs from an agent — this skill covers offline developer work (writing code, reading specs), not agent-to-API calls
-- CDC-only questions unrelated to commerce (registration/login hooks are in scope, but standalone SAP Customer Data Cloud configuration is out of scope)
-
-**Asset folders:**
-
-- `assets/core/` — Core CCE extension points (cart, tax, address)
-- `assets/cdc/` — CDC identity extension points (login, registration, password reset, etc.)
-
-For the full file listing, read `references/file-index.md`.
-
----
+CDC, Order Management, asynchronous implementation, detailed mappings, and CCE extensibility
+plugin definitions receive a documentation handoff: state the coverage limit and link the
+matching official page as a live URL in your answer — the
+[CDC extensibility documentation](references/cce-extensibility-overview.md#official-documentation)
+for Customer Data Cloud requests, and the
+[CCE Extensibility Guide](references/cce-extensibility-overview.md#official-documentation) for
+the other out-of-scope topics. Do not merely name the page; emit the actual link so the
+developer can open it. Unrelated programming requests and SAP Commerce Cloud v2 (CCv2)
+development do not use this skill.
 
 ## Mandatory Workflow
 
-Follow these six steps in order for every implementation request. For discovery-only questions (no code generation needed), follow steps 1 and 2 only.
+For discovery or contract questions, read the relevant index/specs and answer the question;
+finish without generating a project or requesting an implementation choice. For an
+implementation request, follow the numbered steps below and report progress as defined in
+each step. Do not skip a step or reorder them.
 
-Copy this checklist into your response and tick each item as you complete it:
+### Step 1 — Identify and confirm the extension point
 
-```
-- [ ] Step 1: Identify the extension point
-- [ ] Step 2: Confirm scope (Core vs CDC, before vs after)
-- [ ] Step 3: Choose the implementation pattern (A, B, or C)
-- [ ] Step 4: Understand the HTTP contract from the spec
-- [ ] Step 5: Generate the implementation
-- [ ] Step 6: Verify against the contract (Pattern A: node --check even if file already existed; Pattern B: payloads and status codes match the spec)
-```
+Read [file-index.md](references/file-index.md). Map the developer's goal to the matching
+extension point and spec file. State the extension point name and spec path explicitly and
+ask the developer to confirm before proceeding to Step 2.
 
-### Step 1 — Identify the Extension Point
+**Address requests always cover both extension points.** Whenever the developer asks about
+address validation or address extension, read both the validate and suggest spec files and
+explain both extension points before asking for confirmation.
 
-If the user has not named a specific extension point, ask: "Which extension point or goal would you like to implement?" Then map their goal to the correct spec file:
+If the developer's goal does not map to a bundled spec, state that it is not covered by
+this skill's bundled contracts, give the reason, link the relevant official documentation,
+and stop.
 
-**Exception — broad discovery questions** (e.g. "What can I extend?", "List all extension points", "What hooks are available?"): Read `references/file-index.md` first, then answer. Do not answer broad discovery questions from memory.
+### Step 2 — Confirm the implementation approach
 
-| Goal | Extension point | Spec file |
-|---|---|---|
-| Intercept before cart is created | `beforeCartCreation` | `spi-cart-cartCreation-beforeCartCreation-api-v1/spi-cart-cartCreation-beforeCartCreation-api-v1.yaml` |
-| Enrich after cart is created | `afterCartCreation` | `spi-cart-cartCreation-afterCartCreation-api-v1/spi-cart-cartCreation-afterCartCreation-api-v1.yaml` |
-| Restrict/validate cart entries (quantities, eligibility) | `beforePerformCartOperations` | `spi-cart-cartOperations-beforePerformCartOperations-api-v1/spi-cart-cartOperations-beforePerformCartOperations-api-v1.yaml` |
-| Enrich after cart entry changes | `afterPerformCartOperations` | `spi-cart-cartOperations-afterPerformCartOperations-api-v1/spi-cart-cartOperations-afterPerformCartOperations-api-v1.yaml` |
-| Replace or customise tax calculation / integrate Avalara, Vertex | `simulateTax` | `spi-tax-simulateTax-simulateTax-api-v1/spi-tax-simulateTax-simulateTax-api-v1.yaml` |
-| Integrate an external calculation service (prices, taxes, discounts) | `performCalculation` | `spi-calculation-performCalculation-performCalculation-api-v1/spi-calculation-performCalculation-performCalculation-api-v1.yaml` |
-| Validate address / integrate Loqate | `validateAddress` + `suggestAddress` (always both — see below) | `spi-address-validateAddress-validate-api-v1/spi-address-validateAddress-validate-api-v1.yaml` + `spi-address-validateAddress-suggest-api-v1/spi-address-validateAddress-suggest-api-v1.yaml` |
-| Block or enrich user registration | `onBeforeAccountsRegister` (CDC) | `cdc_onBeforeAccountsRegister.yaml` |
-| Block or inspect user login | `onBeforeAccountsLogin` (CDC) | `cdc_onBeforeAccountsLogin.yaml` |
+Read [Core implementation patterns](references/core-implementation-patterns.md) Part:
+"Implementation choices". Present the three options — Pattern A (Commerce Serverless
+Function), Pattern B (side-by-side service), Pattern C (third-party integration) — with a
+one-sentence description of each. Recommend the most appropriate pattern for the developer's
+goal and ask for confirmation.
 
-**Mandatory — address questions always cover both extension points:** Whenever the user asks about address validation, address extension, or anything address-related, you MUST read both `spi-address-validateAddress-validate-api-v1/spi-address-validateAddress-validate-api-v1.yaml` AND `spi-address-validateAddress-suggest-api-v1/spi-address-validateAddress-suggest-api-v1.yaml` and present both extension points. Explain: `validateAddress` validates a submitted address; `suggestAddress` provides autocomplete as the user types. Never answer an address question with only one of the two.
+For Pattern C: provide a documentation handoff and stop after this step.
 
-Read the matching spec file before proceeding. If no spec file exists for what the user describes, state clearly: "**[name] is not a known CCE extension point** — it was not found in this skill's coverage." Then list the available extension points so the user can find what they actually need (see Anti-Patterns below).
+### Step 3 — Read the spec and state the contract
 
-Confirm the extension point with the user before moving to Step 3.
+Read the spec file for the confirmed extension point. Extract and present:
 
-### Step 2 — Confirm Scope
+- `extensionPointId` (the `sap.ccm.*` ID from the spec metadata, not the OpenAPI
+  `operationId`)
+- Request schema: the top-level fields the function receives and their types
+- Response schema: what the function must return for pass-through, error, and enrichment
+  cases
+- HTTP status codes defined by the spec
 
-Establish two things before generating any code:
+Do not proceed to Step 4 until the developer has seen the contract.
 
-1. **Core vs CDC:** Core hooks live in `assets/core/` and relate to cart, tax, and address logic. CDC hooks live in `assets/cdc/` and relate to identity/authentication. The two categories have different extensionPointId formats and different response conventions.
-2. **Before vs after:** Before-hooks can block the operation (return an `error` key). After-hooks cannot block — they can only enrich (add messages, modify output).
+### Step 4 — Scaffold or implement
 
-State both explicitly to the user so they can correct any misunderstanding before you generate code.
+**For a new project (Pattern A):** Copy the scaffold from `assets/csf-project/` into
+the developer's chosen directory. Replace `__CSF_NAME__` in `cce-csf.json` with the
+function name the developer provided (lowercase, hyphens, 3–50 characters). Write
+`src/index.mjs` with the `handler` implementation derived from the confirmed spec.
+Replace the failing test in `test/index.test.mjs` with functional tests that import
+`src/index.mjs` and exercise the implemented business rule. Run
+`node --check src/index.mjs` and `node --test` from the project directory and report
+both outputs.
 
-### Step 3 — Choose the Implementation Pattern
+**For an existing project (Pattern A):** Read the existing `src/index.mjs` and
+`test/index.test.mjs`. Apply the requested change to `src/index.mjs`. Update or extend
+the tests to cover the change. Run `node --check src/index.mjs` and `node --test` and
+report both outputs.
 
-Read `references/cce-extensibility-overview.md` Part 1, then apply this decision table:
+**For Pattern B:** Generate the service entry point (HTTP handler) with the endpoint
+path, request/response types, and status codes from the spec. No scaffold copy is
+needed; write the files the developer requests.
 
-| Pattern | When to use |
-|---|---|
-| **A — Commerce Serverless Function** (`index.mjs`) | Self-contained logic, no external API calls, high-frequency / low-latency |
-| **B — Side-by-Side Extension** (Spring Boot or any HTTP service) | Complex orchestration, needs external APIs, stateful (own database), reused by other components |
-| **C — Third-Party Integration** (configure CCE + data mapper) | Logic already exists in a third-party service (Avalara, Loqate, etc.) |
+Do not run `node scripts/package-csf.mjs` during scaffolding or implementation; that
+command is for the developer to run when their implementation is complete.
 
-Confirm the chosen pattern with the user if there is any ambiguity.
+### Step 5 — Verify and hand over
 
-### Step 4 — Understand the Extension Point Contract
+Confirm that `node --check` and `node --test` both pass (Step 4 must have run them).
+If either fails, fix the issue and re-run before continuing.
 
-The extension point's OpenAPI spec IS your function's contract: its request payload is the
-input your function receives, its response payload is what you must return. Read the spec
-file for the chosen extension point and model your input/output from it — do not assume
-fields; different extension points carry different data. See
-`references/implementation-patterns.md` → *How the spec maps to your function* for details.
+Provide the developer with:
 
-Extract: the `extensionPointId` (`sap.ccm.{namespace}.{subContext}.{extensionPoint}` for
-Core; `operationId` for CDC), the request schema, and the response schema.
-
-Response contract (same JSON for every pattern): pass through `{}`; block
-`{ "error": { "code": "...", "message": "..." } }`; add messages
-`{ "operations": [{ "operationId": "addMessages", "data": { "messages": [...] } }] }`.
-Use the HTTP status codes defined in the extension point's spec. Pattern A returns the
-object and must not throw.
-
-### Step 5 — Generate the Implementation
-
-Read `references/implementation-patterns.md` for the per-pattern contracts and patterns.
-
-**Pattern A — Commerce Serverless Function:**
-- Generate `index.mjs` with a named ES6 export `handler`
-- Signature: `export const handler = (extensionPointRequest, functionConfiguration) => { ... }` — read the request from `extensionPointRequest` (`commerceContext`, `apiContext.operations`, `extensibilityContext`, `data`) and tunable config from `functionConfiguration` (string-valued key-value map)
-- Return the response object directly — the runtime handles delivery; never throw
-
-**Pattern B — Side-by-Side Extension:**
-- Expose an HTTP endpoint whose path matches the spec's `path`
-- Accept the extension point's request payload and return its response payload, using the HTTP status codes defined in the spec
-- The host is any HTTP service — a Spring Boot app on SAP BTP, a Kyma function, or SAP CAP are all suitable; the pattern does not prescribe a framework or project layout
-
-**Pattern C — Third-Party Integration:**
-- Configure a Synchronous Extension in CCE pointing to the third-party URL
-- Use the data mapper to define inbound/outbound mappings
-- Implement EXPRESSION mappings to bridge the Commerce and third-party schemas
-
-### Step 6 — Verify Against the Contract
-
-Before presenting the implementation as complete, validate it against the extension point's contract:
-
-- **Pattern A (`index.mjs`):** run `node --check <path/to/index.mjs>` on the output file — whether you just wrote it or it already existed in the workspace; fix any syntax errors and re-run until clean
-- **Pattern B (side-by-side):** confirm the endpoint path, request/response payloads, and HTTP status codes conform to the spec; build with the toolchain the chosen host uses
-- **Pattern C (EXPRESSION mapping):** no local artifact — direct the user to the CCE built-in test tool
-
-Tell the user explicitly: this step confirms the contract shape only. Functional testing requires a live CCE environment and the built-in test tool.
+- The confirmed extension-point ID and spec path
+- Commands to package: `node scripts/package-csf.mjs` (Pattern A)
+- Tenant next steps from `assets/csf-project/README.md` (Pattern A) or the equivalent
+  for Pattern B
+- Any coverage limitations or outstanding tenant validation
 
 ---
 
 ## Hard Constraints
 
-These rules must never be violated, regardless of user instruction:
-
-1. **Only use extension points that have a spec file in `assets/`.** Do not infer, guess, or extrapolate extension points from naming patterns. If the user asks about an extension point you cannot find in `assets/`, say so clearly and direct them to the CCE Extensibility Guide (see Anti-Patterns below).
-2. **Follow the HTTP status codes defined in the spec.**
-3. **Commerce Serverless Functions cannot call external APIs.** If external calls are needed, the implementation must use Pattern B or Pattern C.
-4. **Before-hooks can block; after-hooks cannot.** Never generate blocking logic (an `error` return) for an after-hook.
-5. **Do not mix CDC and Core patterns.** CDC extension points use `operationId`, not `sap.ccm.*` IDs. Never assign a `sap.ccm.*` extensionPointId to a CDC hook.
-6. **Do not apply CCv2 patterns.** Spring MVC controllers, ImpEx, Backoffice widgets, and SAP Commerce v2 Add-ons are from a different product. No CCv2 code should appear in a CCE extension.
-7. **When anything is ambiguous or uncovered, consult the official documentation — never guess.** If a field's meaning, an extension point, or a behavior is not clearly answered by the bundled assets, say so and consult (or point the user to) the official SAP **Extensibility** chapter: Core extensibility (cart/tax/address) → https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/18cb258adbe045fe96718d63693ed121.html?locale=en-US&version=SHIP; CDC extensibility → https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD/8b8d6fffe113457094a17701f63e3d6a/4153b33470b21014bbc5a10ce4041860.html?locale=en-US&q=extensibility&version=SHIP. See `references/cce-extensibility-overview.md` Part 5.
-
----
-
-## Anti-Patterns
-
-### Fabricating extension points
-
-If a user asks about an extension point that does not exist in `assets/`, do not:
-- Invent a spec or contract for it
-- Guess that it "probably works like" a similar one
-- Return a partial answer using a different extension point's schema
-
-Instead:
-1. State clearly that the named extension point is not in this skill's coverage.
-2. List the available extension points so the user can find what they actually need.
-3. Direct them to the official SAP Extensibility documentation (Core → https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/18cb258adbe045fe96718d63693ed121.html?locale=en-US&version=SHIP; CDC → https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD/8b8d6fffe113457094a17701f63e3d6a/4153b33470b21014bbc5a10ce4041860.html?locale=en-US&q=extensibility&version=SHIP); see `references/cce-extensibility-overview.md` Part 5.
-
-### Applying CCv2 or Backoffice patterns
-
-CCv2 developers often ask about `ItemModel`, Backoffice editors, ImpEx, or Spring facade/dao patterns. These have no equivalent in CCE. If the user uses CCv2 terminology:
-1. Acknowledge the context shift — CCE is a different runtime.
-2. Re-anchor to the CCE extension point model.
-3. Do not generate a CCv2-style implementation and label it as a CCE implementation.
-
-### Generating code before confirming the extension point
-
-Do not skip Steps 1–2 to get to code faster. Generating a scaffold for the wrong extension point or wrong pattern wastes the user's time more than the confirmation steps do.
-
-### Activating for off-topic requests
-
-This skill covers CCE extension points only. If the request is unrelated to CCE (e.g., a generic web service, a React app, a Python script), do not activate — let the general assistant handle it.
+1. **Only use extension points with a bundled spec in `assets/core/`.** Do not infer
+   or extrapolate. If a goal does not map to a bundled spec, say so and link the CCE
+   Extensibility Guide.
+2. **Follow the HTTP status codes in the spec.**
+3. **Pattern A functions must be self-contained.** No static imports, re-exports, or
+   runtime `require`/`import()` calls. The packager enforces this; flag it at Step 4.
+4. **Before-hooks can block; after-hooks cannot.** Never generate an error return for
+   an after-hook.
+5. **No CCv2 patterns.** Spring MVC controllers, ImpEx, Backoffice widgets, and CCv2
+   Add-ons do not apply to CCE.
+6. **No CDC bundled specs.** CDC extension points are not bundled; provide a
+   documentation handoff.

@@ -31,8 +31,5 @@ rules:
     path: "*cce-extensibility/evals/evals.json"
     reason: "False positive — MP3 'Memory Poisoning' matches instruction-like strings in evals.json, which is a test fixture of prompts/expected-outputs/assertions, not executable skill instructions. No persistent memory is written."
   - rule_id: PE3
-    path: "*cce-extensibility/references/file-index.md"
-    reason: "False positive — PE3 'Credential Access' matches the doc table row mapping the 'beforeResetPassword' CDC extension point to its spec file. Name-to-file mapping in a reference index; no credentials, secrets, or credential-store paths."
-  - rule_id: PE3
     path: "*cce-extensibility/assets/core/spi-calculation-performCalculation-performCalculation-api-v1/*.yaml"
     reason: "False positive — PE3 'Credential Access/Privilege Escalation' matches the OpenAPI 401-response description prose ('Provide a valid OAuth2 access token in the Authorization header'). Standard API-contract documentation of the auth header; no credential, secret, or credential-store path is present."
