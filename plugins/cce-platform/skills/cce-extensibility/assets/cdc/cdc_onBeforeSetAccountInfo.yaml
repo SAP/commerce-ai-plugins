@@ -1,0 +1,363 @@
+openapi: 3.0.3
+info:
+  title: CDC OnBeforeSetAccountInfo Extension Point
+  description: "Triggered during accounts.setAccountInfo, immediately before account data is written to the database. Can be used for validation or data enrichment. Data enrichment is achieved by returning an ENRICH status, along with the data to set on the profile."
+  license:
+    name: Use of this file is subject to the terms of your agreement with SAP SE or its affiliates respecting the use of the SAP product for which this file relates.
+  version: 1.0.0
+externalDocs:
+  description: SAP Customer Data Cloud Extension Points
+  url: "https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD"
+servers:
+  - url: "http://localhost:9001/cdcExtension"
+    description: Your extension endpoint URL configured in SAP Customer Data Cloud
+tags:
+  - name: Account
+paths:
+  /onBeforeSetAccountInfo:
+    post:
+      tags:
+        - Account
+      summary: Extension point interface definition.
+      description: "Interface for implementing the OnBeforeSetAccountInfo CDC extension point. SAP Customer Data Cloud calls this endpoint before writing account data to the database. The extension can validate or enrich data — return OK to proceed, FAIL to block the update with field-level errors, or ENRICH to proceed while overriding profile/data fields."
+      operationId: onBeforeSetAccountInfo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnBeforeSetAccountInfoRequest"
+            examples:
+              updateExample:
+                value:
+                  apiKey: 3_v...yu
+                  callID: 875796577b0444b79f6ec6592bf40d30
+                  extensionPoint: OnBeforeSetAccountInfo
+                  data:
+                    params:
+                      profile:
+                        firstName: test
+                      secretAnswer: success
+                    accountInfo:
+                      UID: b1c...43
+                      isActive: true
+                      isRegistered: true
+                      profile:
+                        email: "test1@test.com"
+      responses:
+        200:
+          description: Successful operation. Response status field controls CDC behaviour.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/OkResponse"
+                  - $ref: "#/components/schemas/FailWithValidationErrors"
+                  - $ref: "#/components/schemas/EnrichAccountResponse"
+              examples:
+                okExample:
+                  value:
+                    status: OK
+                failExample:
+                  value:
+                    status: FAIL
+                    data:
+                      validationErrors:
+                        - fieldName: email
+                          message: email should belong to domain 'gigya.com'
+                enrichExample:
+                  value:
+                    status: ENRICH
+                    data:
+                      profile:
+                        firstName: ExtensionsFirstName
+                        zip: 12345
+                      data:
+                        dataField1: dataField1
+        400:
+          description: Bad request.
+        401:
+          description: Unauthorized.
+        500:
+          description: Internal Server Error
+components:
+  schemas:
+    OnBeforeSetAccountInfoRequest:
+      type: object
+      required:
+        - apiKey
+        - callID
+        - extensionPoint
+        - data
+      properties:
+        apiKey:
+          type: string
+          maxLength: 256
+          description: The API key of the SAP Customer Data Cloud site.
+          example: 3_v...yu
+        callID:
+          type: string
+          maxLength: 128
+          description: Unique identifier for this extension call.
+          example: 875796577b0444b79f6ec6592bf40d30
+        extensionPoint:
+          type: string
+          enum:
+            - OnBeforeSetAccountInfo
+          description: The name of the extension point being triggered. Fixed value sent by CDC.
+        data:
+          type: object
+          properties:
+            params:
+              $ref: "#/components/schemas/SetAccountInfoParams"
+            accountInfo:
+              $ref: "#/components/schemas/AccountInfo"
+            context:
+              $ref: "#/components/schemas/RequestContext"
+    SetAccountInfoParams:
+      type: object
+      description: Parameters from the accounts.setAccountInfo API call — only fields being updated are present.
+      properties:
+        profile:
+          type: object
+          description: Profile fields being updated.
+          example:
+            firstName: test
+        data:
+          type: object
+          description: Custom data fields being updated.
+        addLoginEmails:
+          type: string
+          maxLength: 4096
+          description: "Comma-separated list of emails to add as login identifiers."
+        removeLoginEmails:
+          type: string
+          maxLength: 4096
+          description: "Comma-separated list of emails to remove from login identifiers."
+        isActive:
+          type: boolean
+          description: Whether to enable or disable the account.
+        isVerified:
+          type: boolean
+          description: Whether the account email has been verified.
+        newPassword:
+          type: string
+          maxLength: 256
+          description: New password (used with password field).
+        password:
+          type: string
+          maxLength: 256
+          description: Current password (used with newPassword field).
+        subscription:
+          type: object
+          description: Subscription information to update.
+        regSource:
+          type: string
+          maxLength: 2048
+          description: Source of the registration.
+        requirePasswordChange:
+          type: boolean
+          description: Whether the user must change password on next login.
+        secretAnswer:
+          type: string
+          maxLength: 255
+          description: Answer to the secret question.
+        secretQuestion:
+          type: string
+          maxLength: 255
+          description: The secret question for verification.
+        username:
+          type: string
+          maxLength: 255
+          description: The unique username chosen by the user.
+        rba:
+          type: array
+          maxItems: 10
+          description: "Risk-based authentication policy for this user."
+          items:
+            type: object
+            properties:
+              riskPolicy:
+                type: string
+                maxLength: 128
+                description: The rule set that applies to the user.
+              riskPolicyLocked:
+                type: boolean
+                description: Whether the user can change their own riskPolicy.
+        preferences:
+          type: object
+          description: Consent data to update.
+        lang:
+          type: string
+          maxLength: 16
+          description: Language code for content display.
+          example: en
+        provider:
+          type: string
+          maxLength: 64
+          description: "The provider that initiated the social login, if applicable."
+        datacenter:
+          type: string
+          maxLength: 64
+          description: The datacenter that the request was made on.
+    AccountInfo:
+      type: object
+      description: "Current account data from accounts.getAccountInfo (includes data, profile, preferences, subscriptions, address, locale, timezone)."
+      properties:
+        UID:
+          type: string
+          maxLength: 255
+          description: The unique user identifier.
+          example: b1c...43
+        created:
+          type: string
+          format: "date-time"
+          description: When the account was created.
+        createdTimestamp:
+          type: integer
+          minimum: 0
+          description: Unix timestamp of account creation.
+        registeredTimestamp:
+          type: integer
+          minimum: 0
+          description: Unix timestamp of when the user completed registration.
+        isActive:
+          type: boolean
+          description: Whether the account is active.
+        isRegistered:
+          type: boolean
+          description: Whether the user is fully registered.
+        isVerified:
+          type: boolean
+          description: Whether the user's email is verified.
+        profile:
+          type: object
+          description: "The user's profile object (firstName, lastName, email, etc.)."
+        data:
+          type: object
+          description: Custom data stored in the data namespace.
+        subscriptions:
+          type: object
+          description: Subscription data for this user.
+        preferences:
+          type: object
+          description: Consent data for this user.
+        loginProvider:
+          type: string
+          maxLength: 64
+          description: The login provider.
+          example: site
+        lastLogin:
+          type: string
+          format: "date-time"
+          description: Timestamp of the user's last login.
+        lastLoginTimestamp:
+          type: integer
+          minimum: 0
+        lastUpdated:
+          type: string
+          format: "date-time"
+          description: Timestamp of the last account update.
+        lastUpdatedTimestamp:
+          type: integer
+          minimum: 0
+        oldestDataUpdated:
+          type: string
+          format: "date-time"
+          description: Timestamp of the oldest data update.
+        oldestDataUpdatedTimestamp:
+          type: integer
+          minimum: 0
+        registered:
+          type: string
+          format: "date-time"
+          description: "ISO date-time when the user completed registration."
+        socialProviders:
+          type: string
+          maxLength: 255
+          description: "Comma-separated list of social providers for this user."
+          example: site
+    RequestContext:
+      type: object
+      properties:
+        clientIP:
+          type: string
+          maxLength: 45
+          description: The IP address of the client that made the request (IPv4 or IPv6).
+          example: 1.0.0.0
+    OkResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+    FailWithValidationErrors:
+      type: object
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - FAIL
+        data:
+          type: object
+          required:
+            - validationErrors
+          properties:
+            validationErrors:
+              type: array
+              maxItems: 50
+              items:
+                $ref: "#/components/schemas/ValidationError"
+    EnrichAccountResponse:
+      type: object
+      description: "Proceed with the update but override fields with extension-provided values. Can set profile, data, and removeLoginEmails."
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - ENRICH
+        data:
+          type: object
+          properties:
+            profile:
+              type: object
+              description: Profile fields to set.
+              example:
+                firstName: ExtensionsFirstName
+            data:
+              type: object
+              description: Custom data fields to set.
+            removeLoginEmails:
+              type: array
+              maxItems: 50
+              description: Emails to remove from loginIDs.
+              items:
+                type: string
+                maxLength: 255
+    ValidationError:
+      type: object
+      required:
+        - fieldName
+        - message
+      properties:
+        fieldName:
+          type: string
+          maxLength: 200
+          example: email
+        message:
+          type: string
+          maxLength: 2000
+          example: email should belong to domain 'gigya.com'
+x-sap-api-type: REST
+x-sap-shortText: Validate or enrich account data before profile update in SAP Customer Data Cloud
+x-sap-stateInfo:
+  state: Active

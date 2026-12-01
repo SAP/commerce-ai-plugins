@@ -1,0 +1,255 @@
+openapi: 3.0.3
+info:
+  title: CDC OnBeforeAccountsRegister Extension Point
+  description: "Triggered within the accounts.register API, right after SAP Customer Data Cloud runs all validation checks required for creating the user in the database and right before creating the user. Can be used to perform validations on the incoming data, or to enrich the user profile by sending additional or different user data back to SAP Customer Data Cloud."
+  license:
+    name: Use of this file is subject to the terms of your agreement with SAP SE or its affiliates respecting the use of the SAP product for which this file relates.
+  version: 1.0.0
+externalDocs:
+  description: SAP Customer Data Cloud Extension Points
+  url: "https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD"
+servers:
+  - url: "http://localhost:9001/cdcExtension"
+    description: Your extension endpoint URL configured in SAP Customer Data Cloud
+tags:
+  - name: Registration
+paths:
+  /onBeforeAccountsRegister:
+    post:
+      tags:
+        - Registration
+      summary: Extension point interface definition.
+      description: "Interface for implementing the OnBeforeAccountsRegister CDC extension point. SAP Customer Data Cloud calls this endpoint before creating a new user. The extension can validate registration data and return OK to proceed, FAIL to block registration with validation errors, or ENRICH to proceed while adding/modifying profile and data fields."
+      operationId: onBeforeAccountsRegister
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnBeforeAccountsRegisterRequest"
+            examples:
+              registrationExample:
+                value:
+                  apiKey: 3_ve...tyu
+                  callID: 809.....169f
+                  extensionPoint: OnBeforeAccountsRegister
+                  data:
+                    params:
+                      email: "test1@test.com"
+                      password: what ever password the user entered
+                      profile:
+                        firstName: test
+                      data:
+                        terms: true
+                    context:
+                      clientIP: 1.0.0.0
+      responses:
+        200:
+          description: Successful operation. Response status field controls CDC behaviour.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/OkResponse"
+                  - $ref: "#/components/schemas/FailWithValidationErrors"
+                  - $ref: "#/components/schemas/EnrichResponse"
+              examples:
+                proceedExample:
+                  value:
+                    status: OK
+                failExample:
+                  value:
+                    status: FAIL
+                    data:
+                      validationErrors:
+                        - fieldName: email
+                          message: The email should belong to the 'gigya.com' domain
+                enrichExample:
+                  value:
+                    status: ENRICH
+                    data:
+                      profile:
+                        firstName: extensionFirstName
+                      data:
+                        dataField1: dataField1
+        400:
+          description: Bad request. The request was invalid or cannot be served.
+        401:
+          description: Unauthorized. Authentication credentials were missing or invalid.
+        500:
+          description: Internal Server Error
+components:
+  schemas:
+    OnBeforeAccountsRegisterRequest:
+      type: object
+      description: Payload sent by SAP Customer Data Cloud to the extension endpoint before user registration.
+      required:
+        - apiKey
+        - callID
+        - extensionPoint
+        - data
+      properties:
+        apiKey:
+          type: string
+          maxLength: 256
+          description: The API key of the SAP Customer Data Cloud site.
+          example: 3_ve...tyu
+        callID:
+          type: string
+          maxLength: 128
+          description: Unique identifier for this extension call.
+          example: 809.....169f
+        extensionPoint:
+          type: string
+          enum:
+            - OnBeforeAccountsRegister
+          description: The name of the extension point being triggered. Fixed value sent by CDC.
+        data:
+          type: object
+          description: The extension payload containing registration parameters and context.
+          properties:
+            params:
+              $ref: "#/components/schemas/RegistrationParams"
+            context:
+              $ref: "#/components/schemas/RequestContext"
+    RegistrationParams:
+      type: object
+      description: Parameters from the accounts.register API call.
+      properties:
+        username:
+          type: string
+          maxLength: 255
+          description: The unique name the user chose upon registration. Either username or email is present.
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: The email provided by the user for registration. Either username or email is present.
+          example: "test1@test.com"
+        password:
+          type: string
+          maxLength: 256
+          description: The user's password.
+          example: userPassword123
+        profile:
+          type: object
+          description: "A Profile Object containing the user's profile information (e.g. firstName, lastName)."
+          example:
+            firstName: test
+        lang:
+          type: string
+          maxLength: 16
+          description: The code of the language in which to display content to this user.
+          example: en
+        regSource:
+          type: string
+          maxLength: 2048
+          description: The source of the registration. Defaults to the site registration page URL.
+          example: "https://mysite.com/register"
+        secretAnswer:
+          type: string
+          maxLength: 255
+          description: The user's answer to the secret question.
+        secretQuestion:
+          type: string
+          maxLength: 255
+          description: The secret question used for user verification.
+        data:
+          type: object
+          description: Custom data stored in the data namespace.
+          example:
+            terms: true
+        subscriptions:
+          type: object
+          description: A Subscriptions Object containing subscription data for this user.
+        preferences:
+          type: object
+          description: A Preferences Object containing consent data for this user.
+        context:
+          type: string
+          maxLength: 2048
+          description: Additional context passed in the accounts.register request.
+    RequestContext:
+      type: object
+      description: Context information about the incoming request.
+      properties:
+        clientIP:
+          type: string
+          maxLength: 45
+          description: The IP address of the client that made the request (IPv4 or IPv6).
+          example: 1.0.0.0
+    OkResponse:
+      type: object
+      description: Indicates SAP Customer Data Cloud should proceed as usual.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+    FailWithValidationErrors:
+      type: object
+      description: "Indicates the registration should be failed, with field-level validation errors shown to the user."
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - FAIL
+        data:
+          type: object
+          required:
+            - validationErrors
+          properties:
+            validationErrors:
+              type: array
+              maxItems: 50
+              items:
+                $ref: "#/components/schemas/ValidationError"
+    EnrichResponse:
+      type: object
+      description: Indicates CDC should proceed with registration but override profile/data fields with values from the extension. Only profile and data fields can be set. UID and calculated fields cannot be changed.
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - ENRICH
+        data:
+          type: object
+          properties:
+            profile:
+              type: object
+              description: Profile fields to set on the user.
+              example:
+                firstName: extensionFirstName
+            data:
+              type: object
+              description: Custom data fields to set on the user.
+              example:
+                dataField1: dataField1
+    ValidationError:
+      type: object
+      required:
+        - fieldName
+        - message
+      properties:
+        fieldName:
+          type: string
+          maxLength: 200
+          description: The name of the field that had an issue.
+          example: email
+        message:
+          type: string
+          maxLength: 2000
+          description: The custom error message the user will see for this field.
+          example: The email should belong to the 'gigya.com' domain
+x-sap-api-type: REST
+x-sap-shortText: Validate or enrich user data before registration in SAP Customer Data Cloud
+x-sap-stateInfo:
+  state: Active

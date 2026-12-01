@@ -1,0 +1,23 @@
+[
+  { "query": "What extension points are available in SAP Commerce Cloud, cloud ERP edition?", "should_trigger": true },
+  { "query": "Show me the beforeCartCreation extension point contract.", "should_trigger": true },
+  { "query": "What does the simulateTax extension point do in CCE?", "should_trigger": true },
+  { "query": "What is the HTTP contract for validateAddress in SAP CCE?", "should_trigger": true },
+  { "query": "Which extension points exist for customer login and registration in CCE?", "should_trigger": true },
+  { "query": "Does CCE have an onBeforeCheckout extension point?", "should_trigger": true },
+  { "query": "What is the difference between Core and CDC extension points in CCE?", "should_trigger": true },
+  { "query": "Show me the request and response schema for afterCartCreation.", "should_trigger": true },
+  { "query": "What CCE extension point fires before cart operations are performed?", "should_trigger": true },
+  { "query": "What can I extend in SAP Commerce Cloud ERP edition?", "should_trigger": true },
+  { "query": "How do I implement a CCE extension for tax calculation?", "should_trigger": true },
+  { "query": "I want to restrict product quantities in the cart. Create a serverless function for CCE.", "should_trigger": true },
+  { "query": "Scaffold a Spring Boot side-by-side extension for beforeCartCreation.", "should_trigger": true },
+  { "query": "Implement the simulateTax extension point to integrate Avalara.", "should_trigger": true },
+  { "query": "Build a CCE extension that validates addresses using Loqate.", "should_trigger": true },
+  { "query": "Generate the index.mjs for a CCE serverless function that blocks banned email domains on registration.", "should_trigger": true },
+  { "query": "What patterns can I use to implement a CCE extension point?", "should_trigger": true },
+  { "query": "How do I use the Intelligent Data Mapper with a CCE extension?", "should_trigger": true },
+  { "query": "Give me an example payload for the validateAddress extension point.", "should_trigger": true },
+  { "query": "Help me extend SAP Commerce Cloud.", "should_trigger": true },
+  { "query": "What is the capital of France?", "should_trigger": false }
+]

@@ -1,0 +1,383 @@
+openapi: 3.0.3
+info:
+  title: CDC OnBeforeSetAccountOrganizationInfo Extension Point
+  description: Triggered by accounts.b2b.inviteMember and accounts.b2b.setAccountOrganizationInfo REST API calls. Fires after SAP Customer Data Cloud runs all validation checks and before setting the account organization. Can be used to perform validations on the incoming B2B organization data.
+  license:
+    name: Use of this file is subject to the terms of your agreement with SAP SE or its affiliates respecting the use of the SAP product for which this file relates.
+  version: 1.0.0
+externalDocs:
+  description: SAP Customer Data Cloud Extension Points
+  url: "https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD"
+servers:
+  - url: "http://localhost:9001/cdcExtension"
+    description: Your extension endpoint URL configured in SAP Customer Data Cloud
+tags:
+  - name: B2B Organization
+paths:
+  /onBeforeSetAccountOrganizationInfo:
+    post:
+      tags:
+        - B2B Organization
+      summary: Extension point interface definition.
+      description: "Interface for implementing the OnBeforeSetAccountOrganizationInfo CDC extension point. Triggered before a B2B member invitation or organization info update. Return OK to proceed or FAIL to block the operation with a user-facing error message."
+      operationId: onBeforeSetAccountOrganizationInfo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnBeforeSetAccountOrganizationInfoRequest"
+            examples:
+              inviteMemberExample:
+                value:
+                  apiKey: 4_6...eA
+                  callID: 113ea258e38a45388442809270e8a6bc
+                  extensionPoint: OnBeforeSetAccountOrganizationInfo
+                  data:
+                    params:
+                      email: "33@gmail.com"
+                      organization:
+                        orgId: "4851869a-33a0-46d5-b580-ff97afab4ea8"
+                        bpid: testBpid
+                        status: active
+                    accountInfo:
+                      UID: 705...18
+                      isActive: true
+                      profile:
+                        email: "33@gmail.com"
+                    organizationInfo:
+                      orgId: "4851869a-33a0-46d5-b580-ff97afab4ea8"
+                      orgName: Test
+                      bpid: testBpid
+                      status: APPROVED
+              setAccountOrganizationInfoExample:
+                value:
+                  apiKey: 4_6...eA
+                  callID: 071777791e19426387c73ab431350fac
+                  extensionPoint: OnBeforeSetAccountOrganizationInfo
+                  data:
+                    params:
+                      uid: f04..78
+                      status: active
+                      bpid: testBpid
+                    accountInfo:
+                      UID: f04...78
+                      phoneNumber: +972528402114
+                      isActive: true
+                      profile: {}
+                    organizationInfo:
+                      orgId: "4851869a-33a0-46d5-b580-ff97afab4ea8"
+                      orgName: Test
+                      bpid: testBpid
+                      status: APPROVED
+                      memberLimit: 10
+      responses:
+        200:
+          description: Successful operation. Response status field controls CDC behaviour.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/OkResponse"
+                  - $ref: "#/components/schemas/FailWithUserMessage"
+              examples:
+                okExample:
+                  value:
+                    status: OK
+                failExample:
+                  value:
+                    status: FAIL
+                    data:
+                      userFacingErrorMessage: Cannot login from outside the USA
+        400:
+          description: Bad request.
+        401:
+          description: Unauthorized.
+        500:
+          description: Internal Server Error
+components:
+  schemas:
+    OnBeforeSetAccountOrganizationInfoRequest:
+      type: object
+      required:
+        - apiKey
+        - callID
+        - extensionPoint
+        - data
+      properties:
+        apiKey:
+          type: string
+          maxLength: 256
+          description: The API key of the SAP Customer Data Cloud site.
+          example: 4_6...eA
+        callID:
+          type: string
+          maxLength: 128
+          description: Unique identifier for this extension call.
+          example: 113ea258e38a45388442809270e8a6bc
+        extensionPoint:
+          type: string
+          enum:
+            - OnBeforeSetAccountOrganizationInfo
+          description: The name of the extension point being triggered. Fixed value sent by CDC.
+        data:
+          type: object
+          description: "Contains params, accountInfo and organizationInfo."
+          properties:
+            params:
+              type: object
+              description: The API call parameters — varies between inviteMember and setAccountOrganizationInfo calls.
+              properties:
+                email:
+                  type: string
+                  maxLength: 255
+                  description: Email of the member being invited (inviteMember only).
+                  example: "member@company.com"
+                uid:
+                  type: string
+                  maxLength: 255
+                  description: UID of the user (setAccountOrganizationInfo only).
+                status:
+                  type: string
+                  maxLength: 64
+                  description: New status for the organization membership.
+                  example: active
+                bpid:
+                  type: string
+                  maxLength: 255
+                  description: Business partner ID.
+                organization:
+                  type: object
+                  description: Organization details (inviteMember only).
+                  properties:
+                    orgId:
+                      type: string
+                      format: uuid
+                      maxLength: 36
+                      description: The unique organization identifier (UUID format).
+                    bpid:
+                      type: string
+                      maxLength: 255
+                      description: Business partner ID for the organization.
+                    status:
+                      type: string
+                      maxLength: 64
+                      description: Requested membership status.
+                      example: active
+            accountInfo:
+              type: object
+              description: "Account data from accounts.getAccountInfo (includes data, profile, groups)."
+              properties:
+                UID:
+                  type: string
+                  maxLength: 255
+                  description: The unique user identifier.
+                  example: 705...18
+                UIDSignature:
+                  type: string
+                  maxLength: 512
+                  description: Cryptographic signature of the UID.
+                signatureTimestamp:
+                  type: integer
+                  minimum: 0
+                  description: Unix timestamp when the UID signature was generated.
+                created:
+                  type: string
+                  format: "date-time"
+                  description: "ISO date-time when the account was created."
+                createdTimestamp:
+                  type: integer
+                  minimum: 0
+                  description: Unix timestamp of account creation.
+                phoneNumber:
+                  type: string
+                  maxLength: 20
+                  description: "The user's phone number, if registered."
+                isActive:
+                  type: boolean
+                  description: Whether the account is active.
+                isRegistered:
+                  type: boolean
+                  description: Whether the user is fully registered.
+                isVerified:
+                  type: boolean
+                  description: Whether the user's email is verified.
+                profile:
+                  type: object
+                  description: "The user's profile object (firstName, lastName, email, etc.)."
+                data:
+                  type: object
+                  description: Custom data stored in the data namespace.
+                password:
+                  type: object
+                  description: Password metadata.
+                  properties:
+                    created:
+                      type: string
+                      format: "date-time"
+                      description: When the current password was set.
+                lastUpdated:
+                  type: string
+                  format: "date-time"
+                  description: Timestamp of the last account update.
+                lastUpdatedTimestamp:
+                  type: integer
+                  minimum: 0
+                oldestDataUpdated:
+                  type: string
+                  format: "date-time"
+                  description: Timestamp of the oldest data update.
+                oldestDataUpdatedTimestamp:
+                  type: integer
+                  minimum: 0
+                socialProviders:
+                  type: string
+                  maxLength: 255
+                  description: "Comma-separated list of social providers."
+                  example: "init-identity,site"
+                groups:
+                  type: object
+                  description: B2B group memberships for this user.
+                  properties:
+                    organizations:
+                      type: array
+                      maxItems: 100
+                      description: List of organizations this user belongs to.
+                      items:
+                        type: object
+                        properties:
+                          orgId:
+                            type: string
+                            maxLength: 36
+                            description: The unique organization identifier.
+                          orgName:
+                            type: string
+                            maxLength: 255
+                            description: The display name of the organization.
+                          bpid:
+                            type: string
+                            maxLength: 255
+                            description: Business partner ID.
+                          status:
+                            type: string
+                            maxLength: 64
+                            description: Membership status in this organization.
+                            example: active
+                          roles:
+                            type: array
+                            maxItems: 50
+                            description: Roles assigned to the user in this organization.
+                            items:
+                              type: string
+                              maxLength: 128
+                          memberSince:
+                            type: string
+                            format: "date-time"
+                            description: "ISO date-time when the user joined this organization."
+                          memberSinceTimestamp:
+                            type: integer
+                            minimum: 0
+                          lastUpdated:
+                            type: string
+                            format: "date-time"
+                            description: Timestamp of the last membership update.
+                          lastUpdatedTimestamp:
+                            type: integer
+                            minimum: 0
+            organizationInfo:
+              type: object
+              description: Organization data from accounts.b2b.getOrganizationInfo.
+              properties:
+                orgId:
+                  type: string
+                  format: uuid
+                  maxLength: 36
+                  description: The unique organization identifier.
+                orgName:
+                  type: string
+                  maxLength: 255
+                  description: The display name of the organization.
+                  example: Test
+                bpid:
+                  type: string
+                  maxLength: 255
+                  description: Business partner ID for the organization.
+                description:
+                  type: string
+                  maxLength: 2048
+                  description: Optional description of the organization.
+                status:
+                  type: string
+                  maxLength: 64
+                  description: Current approval status of the organization.
+                  example: APPROVED
+                type:
+                  type: string
+                  maxLength: 64
+                  description: Organization type.
+                  example: CUSTOMER
+                source:
+                  type: string
+                  maxLength: 64
+                  description: Origin of the organization record.
+                  example: IT_ADMIN
+                created:
+                  type: string
+                  format: "date-time"
+                  description: "ISO date-time when the organization was created."
+                createdTimestamp:
+                  type: integer
+                  minimum: 0
+                  description: Unix timestamp of organization creation.
+                lastUpdated:
+                  type: string
+                  format: "date-time"
+                  description: Timestamp of the last organization update.
+                lastUpdatedTimestamp:
+                  type: integer
+                  minimum: 0
+                memberLimit:
+                  type: integer
+                  minimum: 0
+                  maximum: 100000
+                  description: Maximum number of members allowed in this organization.
+                info:
+                  type: object
+                  description: Additional custom metadata for the organization.
+    OkResponse:
+      type: object
+      description: Indicates SAP Customer Data Cloud should proceed with the operation.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+          description: Fixed CDC protocol value.
+    FailWithUserMessage:
+      type: object
+      description: "Blocks the operation and shows a user-facing error message."
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - FAIL
+          description: Fixed CDC protocol value.
+        data:
+          type: object
+          required:
+            - userFacingErrorMessage
+          properties:
+            userFacingErrorMessage:
+              type: string
+              maxLength: 2000
+              description: Error message shown to the user.
+              example: Organization membership not allowed for this region
+x-sap-api-type: REST
+x-sap-shortText: Validate B2B organization membership changes before they are applied
+x-sap-stateInfo:
+  state: Active

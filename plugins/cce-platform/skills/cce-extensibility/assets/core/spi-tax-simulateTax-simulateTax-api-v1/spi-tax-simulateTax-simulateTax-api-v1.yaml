@@ -1,0 +1,631 @@
+openapi: 3.0.1
+info:
+    title: Extensibility Tax Simulation
+    description: |-
+      Simulates the taxes for a cart to obtain the tax amount of certain product items without creating a record of the tax transactions in the tax provider.
+
+      Supports Extensibility development.
+    license:
+        name: Use of this file is subject to the terms of your agreement with SAP SE or
+            its affiliates respecting the use of the SAP product for which this file relates.
+        url: ""
+    version: 1.0.0
+externalDocs:
+    description: "SAP Commerce Cloud, Managed Edition"
+    url: "https://help.sap.com/docs/COMMERCE_CLOUD_MANAGED_EDITION/ad2d84908ea94e9a83c3a8e7c3e41646/b9cd46803114483f904056556c9cb8e6.html"
+servers:
+    - url: "http://{commerce-api-server}/{path}"
+      variables:
+        commerce-api-server:
+          description: SAP Commerce Cloud server URL where the application is deployed.
+          default: ""
+        path:
+            description: The base path of the API.
+            default: ""
+paths:
+    /taxes/simulations:
+        post:
+            tags:
+                - Net Taxes
+            summary: Simulates the taxes for a cart.
+            description: >
+                Simulates the taxes for a cart to obtain the tax amount of certain
+                product items. This will not create record of the tax transactions in tax
+                provider. 
+                
+                Note: This endpoint is overridden when sap.ccm.calculation.performCalculation.performCalculation is invoked.
+            operationId: simulateTax
+            parameters: 
+              - name: Accept-Language
+                in: header
+                description: "The \"Accept-Language\" header field can be used to indicate\
+                    \ the set of natural languages preferred in the response. For more information,\
+                    \ see https://datatracker.ietf.org/doc/html/rfc9110#name-accept-language."
+                schema:
+                  minLength: 2
+                  type: string
+                example: "da, en-gb;q=0.8, en;q=0.7"
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/Extension"
+                required: true
+            responses:
+                "500":
+                    description: Internal Server Error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                "400":
+                    description: Bad request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                "401":
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                "403":
+                    description: Forbidden
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"  
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                              oneOf:
+                                - $ref: "#/components/schemas/ExtensionInput"
+                                - $ref: "#/components/schemas/BusinessValidationErrorInput"
+                                
+            security:
+                - oauth2_authorization_code: []
+components:
+    schemas:
+        CommerceContext:
+            type: object
+            description: Commerce context containing a fixed set of fields that provides the extension point with context data.
+            properties:
+                storeId:
+                    type: string
+                    description: Identifier of the store from which this extension point was invoked, if applicable.
+                    example: electronics-spa
+        ExtensibilityContext:
+            type: object
+            required:
+               - id
+               - triggeredAt
+               - extensionPointId
+            description: Details about the invoked extension point.
+            properties:
+                id:
+                    type: string
+                    description: Identifier of the synchronous extension associated to the extension point being invoked.
+                    example: 123e4567-e89b-12d3-a456-426614174900
+                triggeredAt:
+                    type: string
+                    description: Timestamp of when the configuration was last run.
+                    format: date-time
+                    example: 2024-04-12T10:03:30Z
+                extensionPointId:
+                    type: string
+                    maxLength: 127
+                    minLength: 0
+                    description: The extension point ID that invoked the request to the destination.
+                    example: sap.ccm.tax.simulateTax.simulateTax
+        ExtensionInput:
+            type: object
+            description: The response of The API.
+            properties:
+                operations:
+                    maxItems: 5
+                    type: array
+                    description: List of operations, max items is 5 by default and contact SAP support to request an increase.
+                    items:
+                      oneOf:
+                        - $ref: "#/components/schemas/UpdateTaxOperationInput"
+                        - $ref: "#/components/schemas/AddMessagesOperationInput"
+                error:
+                    $ref: "#/components/schemas/SyncExtensibilityResponseError"
+        Extension:
+            type: object
+            description: The request of The API.
+            properties:
+                data:
+                    $ref: "#/components/schemas/TaxTransaction"
+                commerceContext:
+                    $ref: "#/components/schemas/CommerceContext"
+                extensibilityContext:
+                    $ref: "#/components/schemas/ExtensibilityContext"
+        SyncExtensibilityResponseError:
+            required:
+                - code
+                - message
+            type: object
+            properties:
+                code:
+                    maxLength: 255
+                    minLength: 1
+                    pattern: "^([a-z]+)(_[a-z]+)*([a-z]*)$"
+                    type: string
+                    description: The error code.
+                    example: validation_violation
+                message:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                    description: The user-friendly message that describes the error.
+                    example: Invalid tax calculation input - missing required address information
+                target:
+                    maxLength: 255
+                    minLength: 0
+                    type: string
+                    description: "The attribute that describes a data element, such as a resource path."
+                details:
+                    maxItems: 50
+                    minItems: 0
+                    type: array
+                    description: The array that contains information about the nested error.
+                    items:
+                        $ref: "#/components/schemas/SyncExtensibilityResponseErrorDetails"
+            description: Error schema
+        SyncExtensibilityResponseErrorDetails:
+            required:
+                - code
+                - message
+            type: object
+            properties:
+                code:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                    description: The error code of the nested error.
+                    example: validation_violation
+                message:
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                    description: The user-friendly message that describes the nested error.
+                target:
+                    maxLength: 255
+                    minLength: 0
+                    type: string
+                    description: The attribute that specifies which element in the request data
+                        caused the error.
+            description: The nested error details.
+        TaxAddress:
+            type: object
+            properties:
+                type:
+                    type: string
+                    description: |
+                      - SHIP_FROM: Address of the shipping source location.
+                      - SHIP_TO: Address of the shipping destination location.
+                      - PICKUP_FROM:  Address of the sale location where items are picked up.Leave all other address types null when using this type.
+                    example: SHIP_TO
+                    enum:
+                      - SHIP_FROM
+                      - SHIP_TO
+                      - PICKUP_FROM
+                addressLine1:
+                    type: string
+                    maxLength: 255
+                    description: "First line of the address, typically used for the civic number and the street name."
+                    example: 2000 Main St
+                addressLine2:
+                    type: string
+                    maxLength: 255
+                    description: "Second line of the address, typically used for a unit or a suite number."
+                    example: Building A14-5
+                city:
+                    type: string
+                    maxLength: 255
+                    description: Name of the city.
+                    example: Los Angeles
+                regionCode:
+                    type: string
+                    maxLength: 128
+                    description: Region code according to the ISO 3166-2 alphabetical value.
+                    pattern: ^[A-Z]{2}-[A-Z0-9]{1,3}$
+                    example: US-CA
+                countryCode:
+                    type: string
+                    description: Country code according to the ISO 3166-1 alphabetical value.
+                    pattern: ^[A-Z]{2,3}$
+                    example: US
+                postalCode:
+                    type: string
+                    description: Postal code.
+                    pattern: ^[A-Za-z0-9\s\-]{2,10}$
+                    example: "92614"
+            description: Addresses used for tax calculation.
+        TaxTransaction:
+            type: object
+            description: The request of the tax transaction. 
+            required:
+                - items
+                - addresses
+            properties:
+                items:
+                    minItems: 1
+                    maxItems: 60
+                    type: array
+                    description: Tax transaction request items of the cart.
+                    items:
+                        $ref: "#/components/schemas/TaxTransactionItem"
+                    example:
+                      - id: "1"
+                        productId: "300938"
+                        basePrice: 40.11
+                        quantity: 2
+                        subTotal: 80.22
+                      - id: "2"
+                        productId: "300939"
+                        basePrice: 50.99
+                        quantity: 1
+                        subTotal: 50.99
+                cartId:
+                    type: string
+                    description: Cart identifier.
+                    example: "000000003"
+                    maxLength: 255
+                    minLength: 0
+                customerId:
+                    type: string
+                    description: Customer identifier of the cart. Map this property if the
+                        provider needs it to process tax exemption.
+                    example: 05ebe40d-d923-4f1d-a092-e6bea229ed8e
+                    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                currencyCode:
+                    type: string
+                    description: Currency code according to the ISO 4217 alphabetical value.
+                    example: USD
+                    pattern: "^[A-Z]{3}$"
+                type:
+                    type: string
+                    description: |
+                      - SALES_ORDER: An estimate that is not permanently recorded.
+                      - SALES_INVOICE: An invoice that can be reported on tax return.
+                      - RETURN_INVOICE: A refund for a previously created SalesInvoice transaction.
+                    example: SALES_INVOICE
+                    enum:
+                      - SALES_ORDER
+                      - SALES_INVOICE
+                      - RETURN_INVOICE
+                simulatedAt:
+                    type: string
+                    description: Date of the tax simulation.
+                    format: date-time
+                    example: 2024-04-12T10:03:30Z
+                addresses:
+                    type: array
+                    minItems: 1
+                    maxItems: 3
+                    description: Addresses used for tax calculation.
+                    items:
+                        $ref: "#/components/schemas/TaxAddress"
+        TaxTransactionItem:
+            required:
+                - subTotal
+            type: object
+            properties:
+                id:
+                    type: string
+                    maxLength: 255
+                    description: Identifier of an item in current cart.
+                    example: "1"
+                productId:
+                    type: string
+                    maxLength: 255
+                    description: Product identifier.
+                    example: "390021"
+                basePrice:
+                    type: number
+                    description: "Base price of the item, without taking into account any applicable\
+                                  \ discounts or promotions."
+                    example: 110.23
+                quantity:
+                    type: integer
+                    description: Product quantity in the item.
+                    format: int64
+                    example: 2
+                subTotal:
+                    type: number
+                    description: Sub-total price of the item without taxes.
+                    example: 220.46
+                discount:
+                    type: number
+                    description: Absolute reduction in the regular or list price of the item.
+                    example: 0
+                taxIncluded:
+                    type: boolean
+                    description: Flag to indicate whether tax is included in the item price.
+                    example: false
+                discountIncluded:
+                    type: boolean
+                    description: Flag to indicate whether discount is included in the item price.
+                    example: false
+                addresses:
+                    type: array
+                    minItems: 1
+                    maxItems: 3
+                    description: Addresses used for tax calculation.
+                    items:
+                        $ref: "#/components/schemas/TaxAddress"
+            description: Tax transaction request items of the cart.
+        TaxTransactionItemInput:
+            required:
+               - id
+               - taxTotal
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: Item identifier.
+                    example: "1"
+                    maxLength: 255
+                    minLength: 0
+                subTotal:
+                    type: number
+                    description: Sub-total price of the item without taxes.
+                    example: 220.46
+                taxTotal:
+                    type: number
+                    description: Tax total of the item.
+                    example: 15.0
+            description: Tax transaction response items of the cart.
+        TaxTransactionInput:
+            required:
+               - items
+               - totalTax
+            type: object
+            properties:
+                items:
+                    type: array
+                    maxItems: 60
+                    description: Tax transaction response items of the cart.
+                    items:
+                        $ref: "#/components/schemas/TaxTransactionItemInput"
+                cartId:
+                    type: string
+                    maxLength: 255
+                    minLength: 0
+                    description: Cart identifier.
+                    example: "000000003"
+                customerId:
+                    type: string
+                    description: Customer identifier of the cart. Map this property if the
+                        provider needs it to process tax exemption.
+                    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"    
+                    example: 05ebe40d-d923-4f1d-a092-e6bea229ed8e
+                currencyCode:
+                    type: string
+                    description: Currency code according to the ISO 4217 alphabetical value.
+                    pattern: "^[A-Z]{3}$"
+                    example: USD
+                transactionId:
+                    type: string
+                    description: Tax transaction identifier generated by tax provider.
+                    maxLength: 255
+                    minLength: 0
+                    example: "85021677607200"
+                subTotal:
+                    type: number
+                    description: Sub-total price of the cart without taxes.
+                    example: 220.46
+                total:
+                    type: number
+                    description: Total price of the cart including taxes.
+                    example: 235.46
+                totalTaxable:
+                    type: number
+                    description: Total taxable price of the cart.
+                    example: 220.46
+                totalDiscount:
+                    type: number
+                    description: Total discount of the cart.
+                    example: 0
+                totalTax:
+                    type: number
+                    description: Total tax amount of the cart.
+                    example: 15.0
+        UpdateTaxOperationInput:
+            required:
+                - data
+                - operationId
+            type: object
+            properties:
+                operationId:
+                    type: string
+                    description: "Unique identifier of the operation that was invoked. For tax simulation, the value must be \"simulateTax\"."
+                    example: simulateTax
+                data:
+                    $ref: "#/components/schemas/TaxTransactionInput"
+            description: Extensibility data for tax operations.
+        Error:
+            required:
+                - code
+                - message
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: Technical code of the error situation to be used for client error handling and support cases.
+                    example: validation_violation
+                message:
+                    type: string
+                    description: User-friendly message, describing the error.
+                    example: The resource could not be created.
+                target:
+                    type: string
+                    description: "Attribute that describes a data element. Depending on the\
+                          \ cause of the error the top-level error attribute target can contain:\
+                          \ the resource path (URI), the query parameter, the header name."
+                    example: namespace/v1/resources
+                details:
+                  type: array
+                  description:
+                      "If error processing requires nesting of error responses, details\
+                      \ field is used to describe more information about the root error."
+                  items:
+                      $ref: "#/components/schemas/ErrorDetails"
+            additionalProperties: false
+        ErrorDetails:
+            required:
+                - code
+                - message
+                - target
+            type: object
+            properties:
+                code:
+                    type: string
+                    description:
+                        "Technical code of the error situation to be used for client\
+                        \ error handling and support cases."
+                    example: maxLength
+                message:
+                    type: string
+                    description: "User-friendly message, describing the error."
+                    example: "Max length of 25: stringAttribute has more than 20 characters."
+                target:
+                    type: string
+                    description:
+                        "Attribute that describes a data element. Depending on the\
+                        \ cause of the error the top-level error attribute target can contain:\
+                        \ the resource path (URI), the query parameter, the header name"
+                    example: "stringAttribute"    
+        AddMessagesOperationInput:
+           type: object
+           properties:
+             operationId:
+               type: string
+               example: addMessages
+               description: "Utilize the 'addMessages' operationId to provide additional\
+                 \ information in the form of warning and info messages. You should not\
+                 \ communicate error messages with this option. These messages are intended\
+                 \ to enhance the comprehension of various operations by offering supplementary\
+                 \ details and additional information after successfully executing operations.\
+                 \ Messages are designed to address scenarios with a context of a specific\
+                 \ operation. It's important to note that messages are not persisted, which\
+                 \ means there are no guarantees for the delivery of messages beyond the\
+                 \ underlying protocol."
+             data:
+              type: object
+              properties:
+                messages:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/InfoOrWarningMessageInput"
+              example:
+                messages:
+                - kind: info
+                  code: discount_available
+                  message: You have a discount available in your account that can be applied
+                    to the cart!
+                - kind: warning
+                  code: low_stock_product
+                  message: Only 2 units are available!
+                  target: "cart.line[2]"   
+              
+        InfoOrWarningMessageInput:
+          type: object
+          required:
+            - kind
+            - code
+            - message
+          properties:
+            kind:
+              type: string
+              description: "Info messages indicate that an expected event has occurred,\
+                \ the application has reached an anticipated state, or there's additional\
+                \ information useful for the API consumer. Info messages should not contain\
+                \ critical information about issues that prevent successful execution\
+                \ of the operation now and in future scenarios.  Warning messages signal\
+                \ that an unexpected event has occurred, or an application may be in an\
+                \ unstable state. It can describe potential issues that could lead to\
+                \ an error in the future, requiring additional actions from the API consumer.\
+                \ It's important to note that the presence of warning messages doesn't\
+                \ signify an immediate application failure. API consumers should pay attention\
+                \ to these messages as they provide vital information necessary for the\
+                \ immediate and successful execution of the relevant operation. In cases\
+                \ where warning messages might potentially lead to future error scenarios,\
+                \ it's imperative that these error scenarios are well-described and not\
+                \ reliant on the warning messages themselves."
+              example: warning
+            code:
+              type: string
+              description: Technical code of the info or warning situation used by clients for technical handling. Code should use snake_case format.
+              example: low_stock_product
+            message:
+              type: string
+              description: User-friendly message describing the info or warning message.
+                This field may be localized.
+              example: Your shopping cart contains items that are currently low in stock.
+                Proceed with your cart promptly to secure these items before they sell out.
+            target:
+              type: string
+              description: "Target attribute for the message. This may be empty if the\
+                \ message is not specific. If the message is specific, it should contain\
+                \ a target attribute which specifies the element in the request data causing\
+                \ the inclusion of the message. The target attribute should use the bean\
+                \ notation expression, such as product.variants[3].name."  
+                
+        BusinessErrorDetailsInput:
+          type: "object"
+          description: "The details field must contain an array of JSON objects that have code and message properties with the same semantics as described above. The details-level JSON object should also contain a target attribute which specifies the element in the request data causing the error."
+          properties:
+            code: 
+              type: "string"
+            target: 
+              type: "string"
+              description: "This attribute should use the bean notation expression such as product.variants[3].name. This field may be empty if the violation is not field-specific."           
+        BusinessValidationErrorInput: 
+          type: "object"
+          description: "In case of business validation failure scenarios, you must return an 'error' in the response body payload. Doing so will stop the flow of execution. Note that such errors aren’t technical errors. In cases where the business validation is the desired behavior, the execution flow immediately stops, and error messages are provided. Business error messages are mutually exclusive with operations. When implementing extension as a side-by-side service, response must return a 2xx HTTP status code in such case as it will be automatically translated to a HTTP status 400 in the original API response which invoked the extension point."
+          required: 
+            - error
+          properties: 
+            error: 
+              type: object
+              required: 
+                - code
+                - message
+              properties: 
+                code: 
+                  type: "string"
+                  description: "Technical code of the error situation to be used for client error handling and support cases. Only the error code validation_violation is valid."
+                  enum: 
+                    - "validation_violation"
+                  example: "validation_violation"
+                message: 
+                  type: "string"
+                  description: "User-friendly message that describes the error. This field may be localized."
+                target: 
+                  type: "string"
+                  description: "Target attribute for the error message. This structure describes a data element, for example, a resource path. The top-level error attribute target may be empty if the error is not specific."
+                details: 
+                  type: "array"
+                  description: "Array related to the error message. If error processing requires nesting of error responses, it must use the details field for this purpose. The top level code attribute should represent in a generic way nested errors. The details field must contain an array of JSON objects that have code and message properties with the same semantics as described above."
+                  items: 
+                    "$ref": "#/components/schemas/BusinessErrorDetailsInput"
+                        
+    securitySchemes:
+        oauth2_authorization_code:
+            type: oauth2
+            flows:
+                authorizationCode:
+                    authorizationUrl: /authserver/oauth2/authorize
+                    tokenUrl: /authserver/oauth2/token
+                    scopes: {}
+x-sap-stateInfo:
+    state: active
+x-sap-api-type: REST
+x-sap-shortText: Simulates the taxes for a cart.
+x-sap-direction: outbound

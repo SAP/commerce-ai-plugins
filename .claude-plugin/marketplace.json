@@ -26,6 +26,24 @@
       "skills": [
         "./skills/opf-psp-integration"
       ]
+    },
+    {
+      "name": "cce-platform",
+      "source": "./plugins/cce-platform",
+      "description": "Extend SAP Commerce Cloud, cloud ERP edition (CCE) — explore extension points and implement Commerce Serverless Functions, Spring Boot side-by-side extensions, and third-party integrations. Covers Core hooks (cart, tax, address) and CDC identity hooks.",
+      "keywords": [
+        "sap",
+        "commerce",
+        "cce",
+        "cloud-erp",
+        "extensibility"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/SAP/commerce-ai-plugins/tree/main/plugins/cce-platform",
+      "repository": "https://github.com/SAP/commerce-ai-plugins",
+      "skills": [
+        "./skills/cce-extensibility"
+      ]
     }
   ]
 }

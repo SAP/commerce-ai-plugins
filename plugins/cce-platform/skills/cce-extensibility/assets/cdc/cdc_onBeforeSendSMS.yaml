@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: CDC OnBeforeSendSMS Extension Point
+  description: "Triggered by accounts.otp.sendCode and accounts.tfa.phone.sendVerificationCode, right after SAP Customer Data Cloud runs validation checks for sending a verification code. Allows custom SMS provider integration, applying sending limits, phone number validations, analytics, or advanced Twilio/Livelink options. When enabled, SAP Customer Data Cloud sends the code and phone number to your endpoint instead of directly to the user."
+  license:
+    name: Use of this file is subject to the terms of your agreement with SAP SE or its affiliates respecting the use of the SAP product for which this file relates.
+  version: 1.0.0
+externalDocs:
+  description: SAP Customer Data Cloud Extension Points
+  url: "https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD"
+servers:
+  - url: "http://localhost:9001/cdcExtension"
+    description: Your extension endpoint URL configured in SAP Customer Data Cloud
+tags:
+  - name: SMS
+paths:
+  /onBeforeSendSMS:
+    post:
+      tags:
+        - SMS
+      summary: Extension point interface definition.
+      description: "Interface for implementing the OnBeforeSendSMS CDC extension point. SAP Customer Data Cloud calls this endpoint before sending a verification SMS. Return OK if your extension handled the SMS delivery, CONTINUE to let CDC send it, or FAIL to block it with a user-facing error."
+      operationId: onBeforeSendSMS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnBeforeSendSMSRequest"
+            examples:
+              smsExample:
+                value:
+                  apiKey: 4_i1xxxxxxxxxxxxxxxxxHL
+                  callID: 019d85e3xxxxxxxxxxxxb72a4a7133177
+                  extensionPoint: OnBeforeSendSMS
+                  data:
+                    countryCode: +000
+                    phoneNumber: +000000000000
+                    message: "Your verification code is: 744901"
+                    code: 744901
+                    flow: tfa
+                    method: sms
+                    isNewUser: false
+                    language: en
+              voiceExample:
+                value:
+                  apiKey: 4_i1xxxxxxxxxxxxxxxxxHL
+                  callID: 019d85e3xxxxxxxxxxxxb72a4a7133177
+                  extensionPoint: OnBeforeSendSMS
+                  data:
+                    countryCode: +000
+                    phoneNumber: +000000000000
+                    message: "Your verification code is: 423418"
+                    code: 423418
+                    flow: tfa
+                    method: voice
+                    isNewUser: false
+                    language: en
+      responses:
+        200:
+          description: Successful operation. Response status field controls CDC behaviour.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/OkResponse"
+                  - $ref: "#/components/schemas/ContinueResponse"
+                  - $ref: "#/components/schemas/FailWithUserMessage"
+              examples:
+                okExample:
+                  value:
+                    status: OK
+                continueExample:
+                  value:
+                    status: CONTINUE
+                failExample:
+                  value:
+                    status: FAIL
+                    data:
+                      userFacingErrorMessage: Invalid phone number
+        400:
+          description: Bad request.
+        401:
+          description: Unauthorized.
+        500:
+          description: Internal Server Error
+components:
+  schemas:
+    OnBeforeSendSMSRequest:
+      type: object
+      required:
+        - apiKey
+        - callID
+        - extensionPoint
+        - data
+      properties:
+        apiKey:
+          type: string
+          maxLength: 256
+          description: The API key of the SAP Customer Data Cloud site.
+          example: 4_i1xxxxxxxxxxxxxxxxxHL
+        callID:
+          type: string
+          maxLength: 128
+          description: Unique identifier for this extension call.
+          example: 019d85e3xxxxxxxxxxxxb72a4a7133177
+        extensionPoint:
+          type: string
+          enum:
+            - OnBeforeSendSMS
+          description: The name of the extension point being triggered. Fixed value sent by CDC.
+        data:
+          type: object
+          description: "SMS-specific payload."
+          properties:
+            code:
+              type: string
+              maxLength: 20
+              description: The verification code to be sent to the user.
+              example: 744901
+            countryCode:
+              type: string
+              maxLength: 8
+              description: The country code of the user's phone number.
+              example: +49
+            phoneNumber:
+              type: string
+              maxLength: 20
+              description: The user's full phone number including country code.
+              example: +49123456789
+            message:
+              type: string
+              maxLength: 1000
+              description: "The ready-to-send message text containing the verification code."
+              example: "Your verification code is: 744901"
+            flow:
+              type: string
+              enum:
+                - otp
+                - tfa
+              description: "The current user flow type. Known values: 'otp' (phone login), 'tfa' (multi-factor authentication). Fixed by the CDC platform."
+              example: tfa
+            method:
+              type: string
+              enum:
+                - sms
+                - voice
+              description: "The delivery method. Known values: 'sms', 'voice'. Voice is only supported for TFA with certain providers. Fixed by the CDC platform."
+              example: sms
+            isNewUser:
+              type: boolean
+              description: Whether the user is already registered. Only relevant for OTP flows; always false for TFA.
+              example: false
+            language:
+              type: string
+              maxLength: 16
+              description: The language the user is currently using.
+              example: en
+    OkResponse:
+      type: object
+      description: The SMS was handled by the extension — CDC should NOT send it.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+    ContinueResponse:
+      type: object
+      description: Let SAP Customer Data Cloud send the SMS as usual.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - CONTINUE
+    FailWithUserMessage:
+      type: object
+      description: Block the SMS and show an error to the user.
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - FAIL
+          description: Fixed CDC protocol value.
+        data:
+          type: object
+          required:
+            - userFacingErrorMessage
+          properties:
+            userFacingErrorMessage:
+              type: string
+              maxLength: 2000
+              description: Error message shown to the user.
+              example: Invalid phone number
+x-sap-api-type: REST
+x-sap-shortText: Intercept and control SMS verification code delivery in SAP Customer Data Cloud
+x-sap-stateInfo:
+  state: Active

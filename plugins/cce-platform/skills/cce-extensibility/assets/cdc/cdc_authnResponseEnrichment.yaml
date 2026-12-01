@@ -1,0 +1,124 @@
+openapi: 3.0.3
+info:
+  title: CDC AuthnResponseEnrichment (SAML) Extension Point
+  description: "Triggered during a SAML Login flow when SAP Customer Data Cloud acts as the Identity Provider (IdP). During the SAML SSO continue flow, CDC sends a POST request containing a JWS to the extension URL. The extension must validate the JWS, use the opaque state value to identify the request, and return a new saml:NameID via the ENRICH status. CDC then replaces the existing NameID with the returned value before sending the SAML response to the Service Provider."
+  license:
+    name: Use of this file is subject to the terms of your agreement with SAP SE or its affiliates respecting the use of the SAP product for which this file relates.
+  version: 1.0.0
+externalDocs:
+  description: SAP Customer Data Cloud Extension Points
+  url: "https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD"
+servers:
+  - url: "http://localhost:9001/cdcExtension"
+    description: Your extension endpoint URL configured in SAP Customer Data Cloud
+tags:
+  - name: SAML
+paths:
+  /authnResponseEnrichment:
+    post:
+      tags:
+        - SAML
+      summary: Extension point interface definition.
+      description: "Interface for implementing the AuthnResponseEnrichment CDC extension point. SAP Customer Data Cloud (acting as SAML IdP) calls this endpoint before sending the SAML AuthnResponse. The extension must validate the JWS in the request, identify the session via the state parameter, and return an ENRICH response with the desired saml:NameID value. The returned NameID replaces the existing one in the SAML response sent to the Service Provider."
+      operationId: authnResponseEnrichment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthnResponseEnrichmentRequest"
+            examples:
+              samlEnrichmentExample:
+                value:
+                  apiKey: 3_ve...tyu
+                  callID: 809.....169f
+                  extensionPoint: AuthnResponseEnrichment
+                  data:
+                    state: "an-opaque-state"
+      responses:
+        200:
+          description: Successful operation. Must return ENRICH status with the new NameID.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnrichNameIdResponse"
+              examples:
+                enrichExample:
+                  value:
+                    status: ENRICH
+                    data:
+                      saml:
+                        NameID: "new-nameid-value-for-the-sp"
+        400:
+          description: Bad request.
+        401:
+          description: Unauthorized.
+        500:
+          description: "Internal Server Error. A non-200 or invalid response will cause the SAML flow to fail."
+components:
+  schemas:
+    AuthnResponseEnrichmentRequest:
+      type: object
+      description: Payload sent by SAP Customer Data Cloud. The actual state value is carried inside a JWS token within the request body — validate the JWS before trusting the state.
+      required:
+        - apiKey
+        - callID
+        - extensionPoint
+        - data
+      properties:
+        apiKey:
+          type: string
+          maxLength: 256
+          description: The API key of the SAP Customer Data Cloud site.
+          example: 3_ve...tyu
+        callID:
+          type: string
+          maxLength: 128
+          description: Unique identifier for this extension call.
+          example: 809.....169f
+        extensionPoint:
+          type: string
+          enum:
+            - AuthnResponseEnrichment
+          description: The name of the extension point being triggered. Fixed value sent by CDC.
+        data:
+          type: object
+          required:
+            - state
+          properties:
+            state:
+              type: string
+              maxLength: 2048
+              description: "An opaque string provided by the caller during the SSO continue flow. Use it to identify the request and determine the correct NameID to return. This value is carried inside a JWS — strictly validate the JWS (signature, alg, exp, iss/aud) before trusting this value."
+              example: "an-opaque-state"
+    EnrichNameIdResponse:
+      type: object
+      description: "Response that provides the new saml:NameID to use in the SAML AuthnResponse. Must return HTTP 200 with valid JSON — any other status or invalid schema will fail the SAML flow."
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - ENRICH
+          description: Must always be ENRICH for this extension point.
+        data:
+          type: object
+          required:
+            - saml
+          properties:
+            saml:
+              type: object
+              required:
+                - NameID
+              properties:
+                NameID:
+                  type: string
+                  maxLength: 255
+                  description: "The new NameID value to include in the SAML AuthnResponse. Must meet the SAML format and semantics required by the Service Provider (transient vs persistent, length, encoding)."
+                  example: "user-internal-id-12345"
+x-sap-api-type: REST
+x-sap-shortText: Enrich SAML AuthnResponse with a custom NameID when SAP Customer Data Cloud acts as IdP
+x-sap-stateInfo:
+  state: Active

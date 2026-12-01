@@ -1,0 +1,399 @@
+openapi: "3.0.3"
+info:
+    title: "Extensibility Before Cart Creation"
+    description: "Allows backend developers to implement and execute custom logic before creating the customer's cart. Supports Extensibility development."
+    license:
+        name:
+            "Use of this file is subject to the terms of your agreement with SAP SE\
+            \ or its affiliates respecting the use of the SAP product for which this file\
+            \ relates."
+    version: "1.0.0"
+externalDocs:
+    description: "SAP Commerce Cloud"
+    url: "https://www.sap.com"
+servers:
+    - url: "http://localhost:9001/cartProvider"
+      description: "Generated server url"
+security:
+    - oauth2_Password:
+          - "basic"
+    - oauth2_client_credentials:
+          - "extended"
+tags:
+    - name: "Carts"
+paths:
+    /carts/createCart/before:
+        post:
+            tags:
+                - "Carts"
+            summary: "Extension point interface definition."
+            description:
+                "Interface for implementing extension point that invokes before a cart is created. This extension point enables pre-creation operations such as invoking external integrations, applying business rules validation, or initiating additional workflows based on the cart which customer want to create."
+            operationId: "createCartBefore"
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/ExtensionRequest"
+                        examples:
+                            extensionRequestExample:
+                                value:
+                                    commerceContext:
+                                        storeId: "sampleStoreId"
+                                    apiContext:
+                                        operations:
+                                            - operationId: "addToCart"
+                                              data:
+                                                productId: "350176"
+                                                quantity: 20
+                                            - operationId: "mergeCart"
+                                              data:
+                                                sourceCartId: "c5427f46-d3b5-4292-abd0-97ae39458a45"
+                                    extensibilityContext:
+                                        extensionPointId: "sap.ccm.cart.cartCreation.beforeCartCreation"
+                                        triggeredAt: "2025-02-17T15:00:00.000Z"
+                                        id: "67cd0f86-50af-461a-9c0e-12e04d52ebe0"
+                                    data:
+                                        currency: "USD"
+                required: true
+            responses:
+                "200":
+                    description: "Successful operation."
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: "#/components/schemas/ExtensionResponse"
+                                    - $ref: "#/components/schemas/BusinessValidationError"
+                            examples:
+                                extensionResponseExample:
+                                    value:
+                                        operations:
+                                            - operationId: "addMessages"
+                                              data:
+                                                  messages:
+                                                      - kind: "info"
+                                                        code: "discount_available"
+                                                        message:
+                                                            "You have a discount available in your account\
+                                                            \ that can be applied to the cart!"
+                                errorExample:
+                                    value:
+                                        error:
+                                            code: validation_violation
+                                            message: The cart could not be created
+                                            target: cart/v1/b2c-us/carts/
+                                            details:
+                                                - code: invalid_value
+                                                  message: "Invalid value of currency  : currency code ABC is not a ISO currency code"
+                                                  target: currency
+                "400":
+                    description: "Bad request. The request was invalid or cannot be served."
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/BusinessValidationError"
+                "401":
+                    description: "Unauthorized. Authentication credentials were missing or invalid."
+                "403":
+                    description: "Forbidden. The request is understood, but it has been refused or access is not allowed."
+                "404":
+                    description: "Not found. The requested resource could not be found."
+                "408":
+                    description: "Request timeout. The server timed out waiting for the request."
+                "500":
+                    description: "Internal Server Error"
+            security:
+                - oauth2_Password:
+                      - "basic"
+                - oauth2_client_credentials:
+                      - "extended"
+        parameters:
+            - $ref: "#/components/parameters/acceptLanguageHeader"
+components:
+    schemas:
+        ExtensionRequest:
+            description: "Outbound request payload sent to the external system or function."
+            required:
+                - "commerceContext"
+                - "apiContext"
+                - "data"
+                - "extensibilityContext"
+            type: "object"
+            properties:
+                commerceContext:
+                    type: "object"
+                    properties:
+                        storeId:
+                            type: "string"
+                            description:
+                                "Identifier of the store from which this extension point\
+                                \ was invoked, if applicable."
+                            example: "sampleStoreId"
+                    description:
+                        "Commerce context containing a fixed set of fields that provides\
+                        \ the extension point with context data."
+                apiContext:
+                    type: "object"
+                    description: "API context containing details about the API operation that invoked the extension point."
+                    required:
+                        - "operations"
+                    properties:
+                        operations:
+                            type: "array"
+                            maxItems: 10
+                            items:
+                                oneOf:
+                                    - $ref: "#/components/schemas/AddToCart"
+                                    - $ref: "#/components/schemas/MergeCart"
+                extensibilityContext:
+                    description: "Details about the invoked extension point."
+                    type: "object"
+                    required:
+                        - "extensionPointId"
+                        - "triggeredAt"
+                        - "id"
+                    properties:
+                        extensionPointId:
+                            type: "string"
+                            description: "Extension point identifier."
+                            example: "sap.ccm.cart.cartCreation.beforeCartCreation"
+                        triggeredAt:
+                            type: "string"
+                            description: "Date and time the extension point was invoked."
+                            format: "date-time"
+                            example: "2025-02-17T15:00:00.000Z"
+                        id:
+                            type: "string"
+                            description:
+                                "Identifier of the synchronous extension associated to\
+                                \ the extension point that was invoked."
+                            example: "67cd0f86-50af-461a-9c0e-12e04d52ebe0"
+                data:
+                    required:
+                        - "currency"
+                    type: "object"
+                    properties:
+                        currency:
+                            type: "string"
+                            pattern: "^[A-Z]{3}$"
+                            description: "ISO code of the currency."
+                            example: "USD"
+                    description:
+                        "Business object data associated to the Before Add To Cart\
+                        \ extension point."
+        ExtensionResponse:
+            type: "object"
+            description: "Inbound response payload sent from the Destination.\n Only can receive and process addMessages operations."
+            $ref: "#/components/schemas/CreateCartBeforeResponseOperations"
+        CreateCartBeforeResponseOperations:
+            type: "object"
+            description: "Response containing addMessages operations to be processed before the cart creation."
+            required:
+                - "operations"
+            properties:
+                operations:
+                    type: "array"
+                    maxItems: 10
+                    items:
+                        oneOf:
+                            - $ref: "#/components/schemas/AddMessagesOperation"
+        AddToCart:
+            description: "Adds product into the cart.\n\n **When to use**: When a customer adds product into their cart. \n\n **Behavior**:\n  - If quantity is set to 0, the operation will fail\n  - If quantity exceeds available stock, the operation will fail\n  - This operation can appear multiple times in a response to add different cart entries \n\n **Constraints**:\n - Products must be existing in the system\n - Quantity must be greater than 0"
+            required:
+                - "data"
+                - "operationId"
+            type: "object"
+            properties:
+                operationId:
+                    type: "string"
+                    enum:
+                        - "addToCart"
+                    description: "Cart operation identifier."
+                    example: "addToCart"
+                data:
+                    $ref: "#/components/schemas/AddToCartInput"
+        AddToCartInput:
+            required:
+                - "productId"
+                - "quantity"
+            type: "object"
+            properties:
+                productId:
+                    $ref: "#/components/schemas/ProductId"
+                quantity:
+                    $ref: "#/components/schemas/Quantity"
+            description: "addToCart operation data."
+        MergeCart:
+            type: "object"
+            description: "Operation that merges all entries from the source cart to a specific target cart. If the mergeCart operation is successful, the source cart is removed. \n\n **When to use**: When a customer add some products into cart as a anonymous, then the customer login again,front-end system will merges the anonymous cart into the customer's existing or newly creating cart.  \n\n **Behavior**:\n  - If source cart is not found in system, process will fail.\n  - If the currency are different between source and target cart, the operation will fail. \n   \n\n **Constraints**:\n - The currency of source and target cart must be same.\n"
+            properties:
+                operationId:
+                    type: "string"
+                    enum:
+                        - "mergeCart"
+                    description: "Identifier of the operation."
+                    example: "mergeCart"
+                data:
+                    $ref: "#/components/schemas/MergeCartInput"
+        MergeCartInput:
+            required:
+                - "sourceCartId"
+            type: "object"
+            properties:
+                sourceCartId:
+                    type: "string"
+                    format: "uuid"
+                    description: "Identifier of the source cart to be merged from."
+                    example: "c5427f46-d3b5-4292-abd0-97ae39458a45"
+            description: "Input data for a mergeCart operation."
+        AddMessagesOperation:
+            type: object
+            properties:
+                operationId:
+                    type: string
+                    enum:
+                        - addMessages
+                    description: Utilize the 'addMessages' operationId to provide additional information in the form of warning and info messages. You should not communicate error messages with this option. These messages are intended to enhance the comprehension of various operations by offering supplementary details and additional information after successfully executing operations. Messages are designed to address scenarios with a context of a specific operation. It's important to note that messages are not persisted, which means there are no guarantees for the delivery of messages beyond the underlying protocol.
+                    example: addMessages
+                data:
+                    type: object
+                    properties:
+                        messages:
+                            type: array
+                            items:
+                                $ref: '#/components/schemas/InfoOrWarningMessage'
+                    example:
+                        messages:
+                            - kind: info
+                              code: discount_available
+                              message: You have a discount available in your account that can be applied to the cart!
+                            - kind: warning
+                              code: low_stock_product
+                              message: Only 2 units are available!
+                              target: cart.line[2]
+            required:
+                - operationId
+                - data
+        InfoOrWarningMessage:
+            type: object
+            required:
+                - kind
+                - code
+                - message
+            properties:
+                kind:
+                    type: string
+                    description: Info messages indicate that an expected event has occurred, the application has reached an anticipated state, or there's additional information useful for the API consumer. Info messages should not contain critical information about issues that prevent successful execution of the operation now and in future scenarios.  Warning messages signal that an unexpected event has occurred, or an application may be in an unstable state. It can describe potential issues that could lead to an error in the future, requiring additional actions from the API consumer. It's important to note that the presence of warning messages doesn't signify an immediate application failure. API consumers should pay attention to these messages as they provide vital information necessary for the immediate and successful execution of the relevant operation. In cases where warning messages might potentially lead to future error scenarios, its imperative that these error scenarios are well-described and not reliant on the warning messages themselves.
+                    example: warning
+                code:
+                    type: string
+                    description: Technical code of the info or warning situation used by clients for technical handling. Code should use snake_case format.
+                    example: low_stock_product
+                message:
+                    type: string
+                    description: User-friendly message describing the info or warning message. This field MAY be localized.
+                    example: Your shopping cart contains items that are currently low in stock. Proceed with your order promptly to secure these items before they sell out.
+                target:
+                    type: string
+                    description: Target attribute for the message. This may be empty if the message is not specific. If the message is specific, it should contain a target attribute which specifies the element in the request data causing the inclusion of the message. The target attribute should use the bean notation expression, such as product.variants[3].name.
+        ProductId:
+            type: "string"
+            maxLength: 255
+            description: "Id of the product."
+            example: "350176"
+        Quantity:
+            type: "integer"
+            minimum: 1
+            description: "Quantity number of items in order entry."
+            example: 10
+        BusinessValidationError:
+            type: object
+            additionalProperties: false
+            required:
+                - error
+            properties:
+                error:
+                    type: object
+                    properties:
+                        code:
+                            type: string
+                            pattern: ^([a-z]+)(_[a-z]+)*([a-z]*)$
+                            description: Technical code of the error situation to be used for client error handling and support cases.
+                            example: validation_violation
+                        message:
+                            type: string
+                            maxLength: 255
+                            description: User-friendly message, describing the error
+                            example: The resource could not be created
+                        target:
+                            type: string
+                            maxLength: 255
+                            description: 'Attribute that describes a data element. Depending on the cause of the error the top-level error attribute target can contain: the resource path (URI), the query parameter, the header name'
+                            example: cart/v1/b2c-us/carts/
+                        details:
+                            type: array
+                            maxItems: 50
+                            description: If error processing requires nesting of error responses, details field is used to describe more information about the root error.
+                            items:
+                                $ref: '#/components/schemas/BusinessValidationErrorDetails'
+                    required:
+                        - code
+                        - message
+        BusinessValidationErrorDetails:
+            type: object
+            properties:
+                code:
+                    type: string
+                    maxLength: 255
+                    description: Technical code of the error situation to be used for client error handling and support cases.
+                    example: maxLength
+                message:
+                    type: string
+                    maxLength: 255
+                    description: User-friendly message, describing the error
+                    example: 'Max length of 25: stringAttribute has more than 20 characters'
+                target:
+                    type: string
+                    maxLength: 255
+                    description: 'Attribute that describes a data element. Depending on the cause of the error the top-level error attribute target can contain: the resource path (URI), the query parameter, the header name'
+                    example: stringAttribute
+            required:
+                - code
+                - message
+    parameters:
+        acceptLanguageHeader:
+            name: "Accept-Language"
+            in: "header"
+            description: "Language used in the context of the extension point invocation."
+            required: false
+            style: "simple"
+            explode: false
+            schema:
+                type: "string"
+    securitySchemes:
+        oauth2_Password:
+            type: "oauth2"
+            flows:
+                password:
+                    tokenUrl: "/authorizationserver/oauth/token"
+                    scopes:
+                        basic: ""
+        oauth2_client_credentials:
+            type: "oauth2"
+            flows:
+                clientCredentials:
+                    tokenUrl: "/authorizationserver/oauth/token"
+                    scopes:
+                        extended: ""
+x-sap-api-type: "REST"
+x-sap-shortText: "Enables custom logic before creating a cart. Supports extensibility development."
+x-sap-stateInfo:
+    state: "active"
+x-sap-direction: outbound
+x-servers:
+    - templates:
+          url:
+              description: "SAP Commerce Cloud server URL where the application is deployed."
+      description: "cart provider REST API endpoint"
+      url: "https://{url}/cartprovider"

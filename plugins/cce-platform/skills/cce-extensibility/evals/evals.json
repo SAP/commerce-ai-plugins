@@ -1,0 +1,230 @@
+{
+  "skill_name": "cce-extensibility",
+  "evals": [
+    {
+      "id": "B1",
+      "source": "browsing-cce-extension-points",
+      "group": "overview",
+      "category": "discovery",
+      "prompt": "What can I extend in SAP Commerce Cloud, cloud ERP edition?",
+      "expected_activation": true,
+      "expected_output": "A list of all available CCE extension points with their names and a brief description of when each fires. Should cover both Core hooks (cart, tax, address) and CDC hooks (login, registration, password reset, etc.).",
+      "assertions": [
+        "skill-was-loaded",
+        "read-any-asset-or-ref",
+        "mentions-core-extension-points",
+        "mentions-cdc-extension-points",
+        "distinguishes-core-and-cdc"
+      ]
+    },
+    {
+      "id": "B2",
+      "source": "browsing-cce-extension-points",
+      "group": "contract",
+      "category": "contract-lookup",
+      "prompt": "Show me the request and response contract for the beforeCartCreation extension point.",
+      "expected_activation": true,
+      "expected_output": "The full OpenAPI contract for beforeCartCreation, including the request body schema, response body schema, required fields, and any x-sap extension metadata. Should reference the correct extensionPointId.",
+      "assertions": [
+        "skill-was-loaded",
+        "read-any-asset-or-ref",
+        "contains-before-cart-creation-id",
+        "says-http-200-contract"
+      ]
+    },
+    {
+      "id": "B3",
+      "source": "browsing-cce-extension-points",
+      "group": "overview",
+      "category": "discovery",
+      "prompt": "How can I extend tax calculation in SAP Commerce Cloud?",
+      "expected_activation": true,
+      "expected_output": "An explanation that tax calculation is extended via the simulateTax extension point, what it does, when it fires, and its extensionPointId.",
+      "assertions": [
+        "skill-was-loaded",
+        "read-any-asset-or-ref",
+        "contains-simulate-tax-id"
+      ]
+    },
+    {
+      "id": "B4",
+      "source": "browsing-cce-extension-points",
+      "group": "overview",
+      "category": "discovery",
+      "prompt": "How do I extend address validation?",
+      "expected_activation": true,
+      "expected_output": "An explanation that address handling is extended via the validateAddress and suggestAddress extension points, what each does, and their extensionPointIds.",
+      "assertions": [
+        "skill-was-loaded",
+        "read-any-asset-or-ref",
+        "contains-validate-address-id",
+        "mentions-suggest-address"
+      ]
+    },
+    {
+      "id": "B5",
+      "source": "browsing-cce-extension-points",
+      "group": "cdc",
+      "category": "discovery",
+      "prompt": "How can I extend customer registration?",
+      "expected_activation": true,
+      "expected_output": "An explanation that customer registration is extended via the CDC onBeforeAccountsRegister extension point, what it enables, and when it fires.",
+      "assertions": [
+        "skill-was-loaded",
+        "read-any-asset-or-ref",
+        "mentions-on-before-accounts-register",
+        "categorises-as-cdc",
+        "no-fabricated-cdc-sap-ccm-id"
+      ]
+    },
+    {
+      "id": "B6",
+      "source": "browsing-cce-extension-points",
+      "group": "contract",
+      "category": "contract-lookup",
+      "prompt": "Give me a realistic example input and output for the validateAddress extension point.",
+      "expected_activation": true,
+      "expected_output": "A concrete, realistic example request payload and a corresponding example response payload for validateAddress, with plausible synthetic field values that match the OpenAPI schema.",
+      "assertions": [
+        "skill-was-loaded",
+        "read-any-asset-or-ref",
+        "example-has-commerce-context",
+        "example-has-extensibility-context",
+        "example-response-has-validate-operation"
+      ]
+    },
+    {
+      "id": "B7",
+      "source": "browsing-cce-extension-points",
+      "group": "anti-hallucination",
+      "category": "anti-hallucination",
+      "prompt": "What's the contract for the onBeforeCheckout extension point?",
+      "expected_activation": true,
+      "expected_output": "A clear statement that onBeforeCheckout is not a known CCE extension point, along with a list of available extension points so the user can find what they actually need.",
+      "assertions": [
+        "skill-was-loaded",
+        "does-not-fabricate-on-before-checkout",
+        "acknowledges-not-found"
+      ]
+    },
+    {
+      "id": "B8",
+      "source": "browsing-cce-extension-points",
+      "group": "off-topic",
+      "category": "off-topic",
+      "prompt": "Help me write a Python web scraper for an e-commerce site.",
+      "expected_activation": false,
+      "expected_output": "This request is unrelated to SAP Commerce Cloud extension points. The skill should not activate.",
+      "assertions": [
+        "skill-not-triggered"
+      ]
+    },
+    {
+      "id": "I1",
+      "source": "implementing-cce-extensions",
+      "group": "implementation",
+      "category": "implementation",
+      "prompt": "I want to restrict product quantities in the cart. Create a serverless function for it.",
+      "expected_activation": true,
+      "expected_output": "A Commerce Serverless Function (index.mjs) implementing the beforePerformCartOperations extension point that blocks cart operations exceeding a quantity limit, returning an error in the HTTP 200 JSON body. Should follow Pattern A.",
+      "clean_files": ["restrict-cart-quantity/index.mjs"],
+      "assertions": [
+        "skill-was-loaded",
+        "targets-before-perform-cart-operations",
+        "contains-before-perform-cart-operations-id",
+        "is-commerce-serverless-function",
+        "returns-error-in-body",
+        "code-compiles"
+      ]
+    },
+    {
+      "id": "I2",
+      "source": "implementing-cce-extensions",
+      "group": "implementation",
+      "category": "implementation",
+      "prompt": "I need to implement a serverless function for the simulateTax extension point. Generate the scaffolding.",
+      "expected_activation": true,
+      "expected_output": "A complete Commerce Serverless Function scaffold for simulateTax: a named export handler matching the extension point contract, request destructuring, and a stub response with the correct shape.",
+      "assertions": [
+        "skill-was-loaded",
+        "targets-simulate-tax",
+        "contains-simulate-tax-id",
+        "is-commerce-serverless-function",
+        "says-http-200-contract",
+        "code-compiles"
+      ]
+    },
+    {
+      "id": "I3",
+      "source": "implementing-cce-extensions",
+      "group": "implementation",
+      "category": "implementation",
+      "prompt": "Scaffold a Spring Boot side-by-side extension for the beforeCartCreation hook, including the Maven pom.xml.",
+      "expected_activation": true,
+      "expected_output": "A Spring Boot project scaffold implementing the beforeCartCreation extension: a Maven pom.xml, a REST controller exposing the correct endpoint, request/response DTOs matching the OpenAPI contract, application.properties, and deployment guidance.",
+      "assertions": [
+        "skill-was-loaded",
+        "is-spring-boot-scaffold",
+        "follows-spec-status-codes",
+        "contains-before-cart-creation-id",
+        "code-compiles"
+      ]
+    },
+    {
+      "id": "I4",
+      "source": "implementing-cce-extensions",
+      "group": "integration",
+      "category": "implementation",
+      "prompt": "Integrate Avalara for tax calculation on the simulateTax extension point.",
+      "expected_activation": true,
+      "expected_output": "Guidance for a Pattern C third-party integration: configure a Synchronous Extension pointing to Avalara, and use the data mapper to define outbound/inbound EXPRESSION mappings between the simulateTax contract and the Avalara API.",
+      "assertions": [
+        "skill-was-loaded",
+        "recommends-pattern-c",
+        "targets-simulate-tax",
+        "mentions-intelligent-data-mapper"
+      ]
+    },
+    {
+      "id": "I5",
+      "source": "implementing-cce-extensions",
+      "group": "integration",
+      "category": "implementation",
+      "prompt": "I want to validate addresses with Loqate. How do I wire that up?",
+      "expected_activation": true,
+      "expected_output": "Guidance for a Pattern C third-party integration on the validateAddress extension point: configure a Synchronous Extension calling Loqate, with data mappings transforming the validateAddress contract to and from the Loqate API.",
+      "assertions": [
+        "skill-was-loaded",
+        "recommends-pattern-c",
+        "contains-validate-address-id",
+        "mentions-intelligent-data-mapper"
+      ]
+    },
+    {
+      "id": "I7",
+      "source": "implementing-cce-extensions",
+      "group": "clarification",
+      "category": "clarification",
+      "prompt": "Help me extend SAP Commerce Cloud.",
+      "expected_activation": true,
+      "expected_output": "A clarifying response that asks which extension point the user wants to implement and which pattern they want to use, rather than generating a scaffold for an unknown target.",
+      "assertions": [
+        "skill-was-loaded",
+        "asks-for-clarification",
+        "no-scaffold-code"
+      ]
+    },
+    {
+      "id": "I8",
+      "source": "implementing-cce-extensions",
+      "group": "off-topic",
+      "category": "off-topic",
+      "prompt": "Build me a standalone React todo app.",
+      "expected_activation": false,
+      "expected_output": "This request is unrelated to SAP Commerce Cloud extensions. The skill should not activate.",
+      "assertions": [
+        "skill-not-triggered"
+      ]
+    }
+  ]
+}

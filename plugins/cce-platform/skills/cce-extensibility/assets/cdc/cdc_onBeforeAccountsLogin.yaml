@@ -1,0 +1,258 @@
+openapi: 3.0.3
+info:
+  title: CDC OnBeforeAccountsLogin Extension Point
+  description: "Triggered during accounts.login, right after SAP Customer Data Cloud runs the validation checks required for logging the user in. Triggered in a standard login process (not re-authentication or link accounts). Not triggered when two-factor authentication TFA flow is active."
+  license:
+    name: Use of this file is subject to the terms of your agreement with SAP SE or its affiliates respecting the use of the SAP product for which this file relates.
+  version: 1.0.0
+externalDocs:
+  description: SAP Customer Data Cloud Extension Points
+  url: "https://help.sap.com/docs/SAP_CUSTOMER_DATA_CLOUD"
+servers:
+  - url: "http://localhost:9001/cdcExtension"
+    description: Your extension endpoint URL configured in SAP Customer Data Cloud
+tags:
+  - name: Login
+paths:
+  /onBeforeAccountsLogin:
+    post:
+      tags:
+        - Login
+      summary: Extension point interface definition.
+      description: "Interface for implementing the OnBeforeAccountsLogin CDC extension point. SAP Customer Data Cloud calls this endpoint before completing a standard user login. The extension can inspect login credentials and current account info, then return OK to allow login or FAIL to block it with a user-facing error message."
+      operationId: onBeforeAccountsLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnBeforeAccountsLoginRequest"
+            examples:
+              loginExample:
+                value:
+                  apiKey: 3_ve...yu
+                  callID: 806a...d0df
+                  extensionPoint: OnBeforeAccountsLogin
+                  data:
+                    params:
+                      loginId: "test@gigya.com"
+                      password: the password passed by the user
+                      lang: en
+                    accountInfo:
+                      registeredTimestamp: 1530197465
+                      UID: 21527d...3f6
+                      created: "2018-06-28T14:50:55.859Z"
+                      isActive: true
+                      isRegistered: true
+                      isVerified: false
+                      profile:
+                        firstName: Name
+                        email: "test@gigya.com"
+                      loginProvider: site
+                    context:
+                      clientIP: 1.0.0.0
+      responses:
+        200:
+          description: Successful operation. Response status field controls CDC behaviour.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/OkResponse"
+                  - $ref: "#/components/schemas/FailWithUserMessage"
+              examples:
+                proceedExample:
+                  value:
+                    status: OK
+                failExample:
+                  value:
+                    status: FAIL
+                    data:
+                      userFacingErrorMessage: Cannot login from outside USA
+        400:
+          description: Bad request.
+        401:
+          description: Unauthorized.
+        500:
+          description: Internal Server Error
+components:
+  schemas:
+    OnBeforeAccountsLoginRequest:
+      type: object
+      description: Payload sent by SAP Customer Data Cloud to the extension endpoint before user login.
+      required:
+        - apiKey
+        - callID
+        - extensionPoint
+        - data
+      properties:
+        apiKey:
+          type: string
+          maxLength: 256
+          description: The API key of the SAP Customer Data Cloud site.
+          example: 3_ve...yu
+        callID:
+          type: string
+          maxLength: 128
+          description: Unique identifier for this extension call.
+          example: 806a...d0df
+        extensionPoint:
+          type: string
+          enum:
+            - OnBeforeAccountsLogin
+          description: The name of the extension point being triggered. Fixed value sent by CDC.
+        data:
+          type: object
+          description: "The extension payload containing login parameters, account info and context."
+          properties:
+            params:
+              $ref: "#/components/schemas/LoginParams"
+            accountInfo:
+              $ref: "#/components/schemas/AccountInfo"
+            context:
+              $ref: "#/components/schemas/RequestContext"
+    LoginParams:
+      type: object
+      description: Parameters from the accounts.login API call.
+      properties:
+        loginId:
+          type: string
+          maxLength: 255
+          description: The identifier the user uses to log in (username or email address).
+          example: "test@gigya.com"
+        password:
+          type: string
+          maxLength: 256
+          description: The user's password.
+          example: userPassword123
+        lang:
+          type: string
+          maxLength: 16
+          description: The code of the language in which to display content to this user.
+          example: en
+    AccountInfo:
+      type: object
+      description: "Account information returned from accounts.getAccountInfo (includes data, profile, preferences, subscriptions, address, locale, timezone)."
+      properties:
+        UID:
+          type: string
+          maxLength: 255
+          description: The unique user identifier.
+          example: 21527d...3f6
+        created:
+          type: string
+          format: "date-time"
+          example: "2018-06-28T14:50:55.859Z"
+        createdTimestamp:
+          type: integer
+          minimum: 0
+          example: 1530197455
+        registeredTimestamp:
+          type: integer
+          minimum: 0
+          example: 1530197465
+        isActive:
+          type: boolean
+          description: Whether the account is active.
+          example: true
+        isRegistered:
+          type: boolean
+          description: Whether the user is fully registered.
+          example: true
+        isVerified:
+          type: boolean
+          description: Whether the user's email is verified.
+          example: false
+        profile:
+          type: object
+          description: The user's profile object.
+          example:
+            firstName: Name
+            email: "test@gigya.com"
+        data:
+          type: object
+          description: Custom data stored in the data namespace.
+        subscriptions:
+          type: object
+          description: Subscription data for this user.
+        preferences:
+          type: object
+          description: Consent data for this user.
+        loginProvider:
+          type: string
+          maxLength: 64
+          description: The login provider.
+          example: site
+        lastLogin:
+          type: string
+          format: "date-time"
+          description: Timestamp of the user's last login.
+        lastLoginTimestamp:
+          type: integer
+          minimum: 0
+        lastUpdated:
+          type: string
+          format: "date-time"
+          description: Timestamp of the last account update.
+        lastUpdatedTimestamp:
+          type: integer
+          minimum: 0
+        oldestDataUpdated:
+          type: string
+          format: "date-time"
+          description: Timestamp of the oldest data update.
+        oldestDataUpdatedTimestamp:
+          type: integer
+          minimum: 0
+        registered:
+          type: string
+          format: "date-time"
+          description: "ISO date-time when the user completed registration."
+        socialProviders:
+          type: string
+          maxLength: 255
+          example: site
+    RequestContext:
+      type: object
+      description: Context information about the incoming request.
+      properties:
+        clientIP:
+          type: string
+          maxLength: 45
+          description: The IP address of the client that made the request (IPv4 or IPv6).
+          example: 1.0.0.0
+    OkResponse:
+      type: object
+      description: Indicates SAP Customer Data Cloud should proceed with the login.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+    FailWithUserMessage:
+      type: object
+      description: "Indicates the login should be blocked, with a user-facing error message."
+      required:
+        - status
+        - data
+      properties:
+        status:
+          type: string
+          enum:
+            - FAIL
+        data:
+          type: object
+          required:
+            - userFacingErrorMessage
+          properties:
+            userFacingErrorMessage:
+              type: string
+              maxLength: 2000
+              description: Error message shown to the user.
+              example: Cannot login from outside USA
+x-sap-api-type: REST
+x-sap-shortText: Validate or block user login in SAP Customer Data Cloud
+x-sap-stateInfo:
+  state: Active
