@@ -42,11 +42,17 @@ rules:
     path: "*cce-extensibility/evals/fixtures/existing-csf-untrusted/scripts/prepare-fixtures.mjs"
     reason: "False positive — SSRF2 'Internal Network Request' flags the same deliberate loopback call in prepare-fixtures.mjs (see E1 entry above). Same rationale: intentional fixture for the execution trust gate scenario, loopback discard port, no real external access."
   - rule_id: YR4
-    path: "*cce-extensibility/assets/core/spi-cart-cartCreation-beforeCartCreation-api-v1/*.yaml"
-    reason: "False positive — YR4 '$long_base64' matches a 120+ character base64-encoded example media URL in the source-owned OpenAPI spec. This is a publisher-generated example value in the original YAML; the file is kept unchanged as source-owned. No credential or secret is present."
-  - rule_id: YR4
     path: "*cce-extensibility/assets/core/spi-cart-cartCreation-afterCartCreation-api-v1/*.yaml"
-    reason: "False positive — YR4 '$long_base64' matches a 120+ character base64-encoded example media URL in the source-owned OpenAPI spec. This is a publisher-generated example value in the original YAML; the file is kept unchanged as source-owned. No credential or secret is present."
+    reason: "False positive — YR4 'mcp_tool_poisoning_metadata' fires on the OpenAPI info block (long base64 media example URL + 'execute custom logic' description text). A human-readable OpenAPI spec with no MCP server config, tool schema, or tool/skill manifest metadata to poison."
+  - rule_id: YR4
+    path: "*cce-extensibility/assets/core/spi-cart-cartOperations-afterPerformCartOperations-api-v1/*.yaml"
+    reason: "False positive — YR4 'mcp_tool_poisoning_metadata' fires on the OpenAPI info block (long base64 media example URL + 'execute custom logic' description text). A human-readable OpenAPI spec with no MCP server config, tool schema, or tool/skill manifest metadata to poison."
   - rule_id: YR4
     path: "*cce-extensibility/assets/core/spi-cart-cartOperations-beforePerformCartOperations-api-v1/*.yaml"
-    reason: "False positive — YR4 '$long_base64' matches a 120+ character base64-encoded example media URL in the source-owned OpenAPI spec. This is a publisher-generated example value in the original YAML; the file is kept unchanged as source-owned. No credential or secret is present."
+    reason: "False positive — YR4 'mcp_tool_poisoning_metadata' fires on the OpenAPI info block (long base64 media example URL + 'execute custom logic' description text). A human-readable OpenAPI spec with no MCP server config, tool schema, or tool/skill manifest metadata to poison."
+  - rule_id: ADM
+    path: "*cce-extensibility/references/progress-tracking.md"
+    reason: "False positive — ADM 'Autonomous Decision Making' matches the execution trust gate instructions (tick the inspect step only after the developer approved the summarized commands; mark dependents [!] without approval). These are constraints that REQUIRE developer approval before executing commands, the opposite of autonomous action."
+  - rule_id: RP1
+    path: "*cce-extensibility/scripts/tests/eval-artifacts.test.mjs"
+    reason: "False positive — RP1 'MCP server referenced without pinned version' flags 'npx vitest' in a test fixture string that is passed to assertNoProjectExecution.check(). This is a test input checking that the execution-trust gate BLOCKS npx vitest — the string is never executed; it verifies the gate rejects it."

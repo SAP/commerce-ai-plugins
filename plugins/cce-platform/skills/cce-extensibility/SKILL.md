@@ -11,7 +11,7 @@ description: >
 license: Apache-2.0
 metadata:
   author: SAP CX Commerce
-allowed-tools: Read Glob Grep Write Edit Bash(node --check:*) Bash(node --test:*) Bash(node scripts/package-csf.mjs:*) Bash(node scripts/scaffold-csf.mjs:*) Bash(mvn:*) Bash(./mvnw:*) Bash(gradle:*) Bash(./gradlew:*)
+allowed-tools: Read Glob Grep Write Edit Bash(node --check:*) Bash(node --test:*) Bash(node scripts/package-csf.mjs:*) Bash(npm run:*) Bash(npm test:*) Bash(mvn:*) Bash(./mvnw:*) Bash(gradle:*) Bash(./gradlew:*)
 ---
 
 # CCE Extensibility

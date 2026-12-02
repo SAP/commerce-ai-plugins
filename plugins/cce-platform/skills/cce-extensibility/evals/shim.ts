@@ -1,8 +1,8 @@
 /**
  * Dependency-free shim — vendored subset of eval-lib/trace-parser.ts + types.ts.
  *
- * This file lives on the publishable skill branch and has zero npm dependencies.
- * assertions.ts imports only from this file.
+ * This file has zero npm dependencies. The acceptance assertions also use
+ * plugin-local helpers and the generated tooling environment and its npm lockfile.
  *
  * Keep in sync with eval-lib/trace-parser.ts in the testing repo.
  * A parity test (eval-lib/shim-parity.test.ts) validates that getAllText and
@@ -28,6 +28,9 @@ export interface ToolExecutionEnd {
     content: Array<{ type: 'text'; text: string }>
   }
   isError: boolean
+  /** Optional evidence from the raw CLI trace, set by the eval runner when available. */
+  statusKnown?: boolean
+  exitCode?: number
 }
 
 export interface ContentBlock {
@@ -76,7 +79,7 @@ export interface SkillLoadResult {
 // Helpers (ported verbatim from eval-lib/trace-parser.ts)
 // ---------------------------------------------------------------------------
 
-function getAllAssistantText(trace: ParsedTrace): string {
+export function getAllAssistantText(trace: ParsedTrace): string {
   if (!trace.agentEnd) return ''
   return trace.agentEnd.messages
     .filter(
@@ -188,7 +191,7 @@ type JudgeRunner = (
 let _judgeRunner: JudgeRunner | null = null
 
 /** Called by the testing harness before assertions run to inject the real LLM judge. */
-export function registerJudgeRunner(runner: JudgeRunner): void {
+export function registerJudgeRunner(runner: JudgeRunner | null): void {
   _judgeRunner = runner
 }
 
@@ -210,7 +213,13 @@ export function makeJudgeAssertion(
           message: `[llm-judge:${name}] No judge runner registered — testing harness must call registerJudgeRunner()`,
         }
       }
-      return _judgeRunner(name, criteria, trace, options)
+      try {
+        const result = await _judgeRunner(name, criteria, trace, options)
+        return result && typeof result.passed === 'boolean' && typeof result.message === 'string'
+          ? result : { passed: false, message: 'Invalid judge result: ' + name }
+      } catch (error) {
+        return { passed: false, message: 'Judge failed: ' + name + ': ' + String(error) }
+      }
     },
   }
 }

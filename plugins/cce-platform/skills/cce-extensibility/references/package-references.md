@@ -41,28 +41,33 @@ node scripts/package-csf.mjs
 ```
 
 These are fixed Node.js commands; no npm scripts or lifecycle hooks are involved.
-`cce-csf.json` is plain configuration, not an npm manifest, and accepts only `name`
-and `entry`. The generated project README must describe implemented behavior, unfinished
+`cce-csf.json` is plain configuration, not an npm manifest, and accepts only `name` and
+`entry`. The generated project README must describe implemented behavior, unfinished
 work, actual commands and results, and handover.
 
 For an existing CSF, preserve its manifest, layout, scripts and test framework. Its
 commands are project-controlled: apply the execution trust gate in the
-[Core reference](core-implementation-patterns.md#existing-project-execution-trust)
-before running them. To package it, copy the installed skill's unmodified
+[Core reference](core-implementation-patterns.md#existing-project-execution-trust) before
+running them. To package it, copy the installed skill's unmodified
 `assets/csf-project/scripts/package-csf.mjs` to the project's `scripts/` directory and add
 `cce-csf.json` with the function name and the existing entry path. Do not add npm
 dependencies or replace existing tooling. The packager runs `node --test` on
-`test/**/*.test.mjs` files, not the project's own npm test script; include that command
-in the trust-gate summary.
+`test/**/*.test.mjs` files, not the project's own npm test script; include that command in
+the trust-gate summary.
 
 ## Maintainer tooling
 
-The skill's `scripts/` directory also contains maintainer tooling (tests, asset index generation) and
-`evals/` contains the acceptance assertions. Like generated CSF projects, this tooling uses Node.js 22.13+ built-ins only: there is no package.json, lockfile or `node_modules`, and nothing is installed. None of it is needed for discovery, scaffolding, implementation or packaging. Run from the skill directory:
+The skill's `scripts/` directory also contains maintainer tooling (tests, asset index
+generation) and `evals/` contains the acceptance assertions. Like generated CSF projects,
+this tooling uses Node.js 22.13+ built-ins only: there is no package.json, lockfile or
+`node_modules`, and nothing is installed. None of it is needed for discovery, scaffolding,
+implementation or packaging. Run from the skill directory:
 
 ```sh
 node --test scripts/tests/*.test.mjs
 node scripts/generate-file-index.mjs --check
 ```
 
-The tests cross-check the packager's ZIP output with Python 3's `zipfile`. Agent evaluations run from the separate testing harness; see the evaluation instructions in `evals/`.
+The tests cross-check the packager's ZIP output with Python 3's `zipfile`. Agent
+evaluations run from the separate testing harness; see the
+[evaluation instructions](../evals/README.md).
