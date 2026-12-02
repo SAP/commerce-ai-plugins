@@ -80,7 +80,7 @@ class CIConfigTests(unittest.TestCase):
     def test_codeql_scans_python_and_actions_with_pinned_actions(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/codeql.yml").read_text())
         job = workflow["jobs"]["analyze"]
-        self.assertEqual(set(job["strategy"]["matrix"]["language"]), {"python", "actions"})
+        self.assertEqual(set(job["strategy"]["matrix"]["language"]), {"python", "actions", "javascript-typescript"})
         for step in job["steps"]:
             self.assertRegex(step["uses"], r"@[a-f0-9]{40}$")
 
