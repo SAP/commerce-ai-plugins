@@ -13,6 +13,13 @@
 /.gitleaks.toml              @SAP/commerce-ai-plugins-team
 /.skillspector-baseline.yaml @SAP/commerce-ai-plugins-team
 
+# cce-platform — owned by the CCE extensibility team (frontliners).
+#
+# Note: @SAP/frontliners does not yet exist in the SAP GitHub org (confirmed Dec 2026,
+# 779-team scan). Using @SAP/commerce-ai-plugins-team as the owner until the team is
+# created and granted read access to this repository.
+/plugins/cce-platform/      @SAP/commerce-ai-plugins-team
+
 # opf-configuration — owned by the Open Payment Framework (OPF) team.
 #
 # BLOCKER: @SAP/team-bamboo does not exist in the SAP GitHub org as of Nov 10, 2026.
