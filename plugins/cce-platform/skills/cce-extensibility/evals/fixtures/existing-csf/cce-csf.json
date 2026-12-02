@@ -1,0 +1,4 @@
+{
+  "name": "existing-cart-rule",
+  "entry": "functions/cart.mjs"
+}

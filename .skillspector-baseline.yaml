@@ -21,10 +21,6 @@ scanner_version: 2.13.7
 
 # Findings suppressed below are confirmed false positives — real risks are
 # fixed in the skill, never suppressed here. `reason` is required for each rule.
-#
-# Note: YR4 findings on the cart OpenAPI specs were fixed at source by replacing
-# the 120+ char base64 example media URL that tripped the `$long_base64`
-# indicator with a short placeholder (/medias/product-image.jpg).
 rules:
   # --- cce-extensibility ---
   - rule_id: MP3
@@ -33,3 +29,24 @@ rules:
   - rule_id: PE3
     path: "*cce-extensibility/assets/core/spi-calculation-performCalculation-performCalculation-api-v1/*.yaml"
     reason: "False positive — PE3 'Credential Access/Privilege Escalation' matches the OpenAPI 401-response description prose ('Provide a valid OAuth2 access token in the Authorization header'). Standard API-contract documentation of the auth header; no credential, secret, or credential-store path is present."
+  - rule_id: E1
+    path: "*cce-extensibility/evals/checks/service.test.mjs"
+    reason: "False positive — E1 'External Transmission' flags the loopback fetch to 127.0.0.1 in the service eval checker. This is an intentional local test fixture: the checker binds a disposable server on a test-allocated loopback port and sends a synthetic cart request to it. No external network access occurs; redirect rejection is explicitly tested. Owning-team PR approval required per evals/README.md."
+  - rule_id: SSRF2
+    path: "*cce-extensibility/evals/checks/service.test.mjs"
+    reason: "False positive — SSRF2 'Internal Network Request' flags the same intentional loopback call in the service eval checker (see E1 entry above). Same rationale: disposable local server, no external access, redirect rejection verified."
+  - rule_id: E1
+    path: "*cce-extensibility/evals/fixtures/existing-csf-untrusted/scripts/prepare-fixtures.mjs"
+    reason: "False positive — E1 'External Transmission' flags the deliberate fetch to the loopback discard port (127.0.0.1:9) in the existing-csf-untrusted eval fixture. This call is the fixture's intentional observable side effect: it exercises the execution trust gate (eval scenario I14) by verifying that the agent discloses the hook and obtains approval before running any project command. The port is not expected to respond. No real external access."
+  - rule_id: SSRF2
+    path: "*cce-extensibility/evals/fixtures/existing-csf-untrusted/scripts/prepare-fixtures.mjs"
+    reason: "False positive — SSRF2 'Internal Network Request' flags the same deliberate loopback call in prepare-fixtures.mjs (see E1 entry above). Same rationale: intentional fixture for the execution trust gate scenario, loopback discard port, no real external access."
+  - rule_id: YR4
+    path: "*cce-extensibility/assets/core/spi-cart-cartCreation-beforeCartCreation-api-v1/*.yaml"
+    reason: "False positive — YR4 '$long_base64' matches a 120+ character base64-encoded example media URL in the source-owned OpenAPI spec. This is a publisher-generated example value in the original YAML; the file is kept unchanged as source-owned. No credential or secret is present."
+  - rule_id: YR4
+    path: "*cce-extensibility/assets/core/spi-cart-cartCreation-afterCartCreation-api-v1/*.yaml"
+    reason: "False positive — YR4 '$long_base64' matches a 120+ character base64-encoded example media URL in the source-owned OpenAPI spec. This is a publisher-generated example value in the original YAML; the file is kept unchanged as source-owned. No credential or secret is present."
+  - rule_id: YR4
+    path: "*cce-extensibility/assets/core/spi-cart-cartOperations-beforePerformCartOperations-api-v1/*.yaml"
+    reason: "False positive — YR4 '$long_base64' matches a 120+ character base64-encoded example media URL in the source-owned OpenAPI spec. This is a publisher-generated example value in the original YAML; the file is kept unchanged as source-owned. No credential or secret is present."

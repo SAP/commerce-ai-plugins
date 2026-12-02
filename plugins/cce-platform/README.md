@@ -1,30 +1,34 @@
 # SAP Commerce Cloud, cloud ERP edition
 
-This is an AI plugin for **SAP Commerce Cloud, cloud ERP edition (CCE)**. It bundles an agent
-skill for exploring CCE extension points and implementing synchronous extensions
-end-to-end.
+Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform
+knowledge and capabilities.
 
 ## Capabilities
 
-The `cce-extensibility` skill covers:
+The `cce-extensibility` skill helps developers explore the bundled Core synchronous
+extension points, understand their OpenAPI-defined contracts, and choose an approach
+for Commerce Serverless Functions or custom side-by-side extensions. Implementation
+guidance uses the selected contract and the developer's technology stack.
+For new JavaScript CSFs, bundled scripts create project plumbing and verify packaging
+after contract-specific logic and functional tests have been implemented.
+During implementation requests the skill shows a checkbox progress checklist
+(scaffolding, tests, packaging, handover) and updates it after every step.
 
-- **Discovery** — lists all supported extension points (Core + CDC) and explains the
-  HTTP contract for each.
-- **Pattern guidance** — helps choose between Commerce Serverless Function,
-  Side-by-Side Extension (Spring Boot), and Third-Party Integration patterns.
-- **Implementation** — scaffolds complete working code (JavaScript `index.mjs` or
-  Spring Boot project) from the bundled OpenAPI specs.
-- **Core extension points** — cart (before/after creation, before/after operations),
-  tax (simulateTax), address (validate, suggest).
-- **CDC identity hooks** — login, registration, password reset, SMS, account info,
-  org info, social login, SAML enrichment.
+See the [extension point reference](skills/cce-extensibility/references/file-index.md)
+for supported Core hooks and their request and response specifications.
+Third-party integration requests receive a recommendation and links to official
+documentation. CDC, other components, asynchronous implementation, and detailed data
+mappings are outside the current skill's implementation scope.
 
 ## Harness & model
 
-Tested with:
+The plugin was tested with:
 
-- **Harness:** Claude Code
-- **Model:** `claude-opus-4-8`
+- **Claude Code** with Claude Opus 4.8 (`claude-opus-4-8`)
+- **OpenCode** with GPT 6.1 Sol
+- **GitHub Copilot** with Claude Opus 5.5
+
+Other harness and model combinations are not validated.
 
 ## Install
 
@@ -35,19 +39,26 @@ This plugin installs as `cce-platform@sap-commerce-ai-plugins`.
 
 | Skill | What it does | Example prompt |
 |-------|--------------|----------------|
-| [`cce-extensibility`](skills/cce-extensibility/) | Explores CCE extension points, understands contracts, implements Serverless Functions and Side-by-Side Extensions | "Scaffold a serverless function for beforePerformCartOperations" |
+| [`cce-extensibility`](skills/cce-extensibility/) | Explores bundled Core extension points and guides synchronous extension development | "What can I extend in SAP Commerce Cloud, cloud ERP edition?" |
+
+Other example prompts:
+
+- "Show me the request and response contract for beforeCartCreation."
+- "Help me restrict product quantities using a Commerce Serverless Function."
+- "Help me implement product compatibility checks as a Node.js side-by-side extension."
 
 Your AI coding agent uses this skill automatically when relevant. In Claude Code you can
 also invoke it directly as `/cce-platform:cce-extensibility`.
 
 ## Requirements & setup
 
-No additional setup is required. The plugin is self-contained — all 15 OpenAPI YAML
-specs are bundled in `skills/cce-extensibility/assets/`. No external API calls or
-credentials are needed to explore extension points or generate boilerplate.
+Contract discovery uses bundled specs and needs no tenant credentials. Local development
+and testing require Node.js 22+ for the bundled CSF tooling, or the toolchain for your chosen
+side-by-side stack. The bundled CSF tooling uses only Node.js built-ins; npm is not required.
+These are developer-machine prerequisites, separate from the CSF runtime.
 
-For testing generated code against a live environment, you need access to an SAP
-Commerce Cloud, cloud ERP edition tenant.
+Tenant validation, upload, and configuration require access to an SAP Commerce Cloud,
+cloud ERP edition tenant. Offline unit tests do not require tenant access.
 
 ## Ownership & support
 

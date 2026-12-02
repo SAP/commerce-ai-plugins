@@ -1,0 +1,10 @@
+{
+  "name": "existing-cart-rule",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check functions/cart.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "cceCsf": { "entry": "functions/cart.mjs" }
+}

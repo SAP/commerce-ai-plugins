@@ -1,0 +1,10 @@
+{
+  "name": "existing-compatibility-service",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "check": "node --check src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

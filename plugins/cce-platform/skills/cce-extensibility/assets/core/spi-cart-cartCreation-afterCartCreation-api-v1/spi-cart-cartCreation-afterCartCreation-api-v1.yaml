@@ -115,7 +115,7 @@ paths:
                                   value: 10.2
                                   jurisName: LOS ANGELES
                             total: 535.5
-                          image: "/medias/product-image.jpg"
+                          image: "/medias/?context=bWFzdGVyfGltYWdlc3wyMzI5fGltYWdlL2pwZWd8YUdSbEwyZ3hOUzg0TnprM05UTTBORFV6Tnprd3w4MTQ4YmU2NGI1YzRmOTY0ZTY4NmNhMGNlOGNiMzgzNGNjMmYwZGUwZjZiOTgwYWYxNmMzY2EwMDU0MWZhNDI0"
                           name: "Camera DC-52"
                           productId: "779841"
                         - id: "945d1386-2be7-42be-a044-bedd5dc1dc2f"
@@ -148,7 +148,7 @@ paths:
                                   value: 4.41
                                   jurisName: CALIFORNIA
                             total: 231.53
-                          image: "/medias/product-image.jpg"
+                          image: "/medias/?context=bWFzdGVyfGltYWdlc3wyMzI5fGltYWdlL2pwZWd8YUdSbEwyZ3hOUzg0TnprM05UTTBORFV6Tnprd3w4MTQ4YmU2NGI1YzRmOTY0ZTY4NmNhMGNlOGNiMzgzNGNjMmYwZGUwZjZiOTgwYWYxNmMzY2EwMDU0MWZhNDI0"
                           name: "Camera DC-53"
                           productId: "779842"
                       salesChannelId: "my-sales-channel"
@@ -461,7 +461,7 @@ components:
           type: "string"
           format: "uri-reference"
           description: "URL address of the product image."
-          example: "/medias/product-image.jpg"
+          example: "/medias/?context=bWFzdGVyfGltYWdlc3wyMzI5fGltYWdlL2pwZWd8YUdSbEwyZ3hOUzg0TnprM05UTTBORFV6Tnprd3w4MTQ4YmU2NGI1YzRmOTY0ZTY4NmNhMGNlOGNiMzgzNGNjMmYwZGUwZjZiOTgwYWYxNmMzY2EwMDU0MWZhNDI0"
         name:
           type: "string"
           maxLength: 255
