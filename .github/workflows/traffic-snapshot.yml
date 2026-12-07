@@ -1,0 +1,83 @@
+# Persists GitHub repo traffic (clones + views) past the 14-day API window.
+#
+# GitHub's Insights -> Traffic only keeps the last 14 days. This workflow runs
+# weekly, reads the traffic API, and merges each day's counts into committed
+# CSV files under metrics/ so the history accrues indefinitely. De-dupes by
+# date, so re-runs never double-count.
+#
+# Clones are the best available proxy for plugin installs: both
+# `claude plugin marketplace add` and `claude plugin install` do a git clone.
+#
+# SETUP REQUIRED: add a PAT (repo scope) as the TRAFFIC_TOKEN secret on this
+# repo. The default GITHUB_TOKEN cannot read the /traffic API endpoint.
+name: traffic-snapshot
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch + merge traffic into metrics/*.csv
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::TRAFFIC_TOKEN secret is not set. The default GITHUB_TOKEN cannot read /traffic; add a PAT (repo scope) as TRAFFIC_TOKEN." >&2
+            exit 1
+          fi
+
+          mkdir -p metrics
+
+          merge() {
+            api="$1"; key="$2"; csv="$3"; field="$4"
+            [ -f "$csv" ] || echo "date,count,uniques" > "$csv"
+            if ! gh api "repos/$REPO/traffic/$api" \
+                 --jq ".${key}[] | \"\(.timestamp[0:10]),\(.${field}),\(.uniques)\"" \
+                 > /tmp/new.csv; then
+              echo "::error::gh api traffic/$api failed (token lacks traffic access?)" >&2
+              exit 1
+            fi
+            if [ ! -s /tmp/new.csv ]; then
+              echo "::error::traffic/$api returned no rows — expected recent daily data. Check TRAFFIC_TOKEN scope/push access." >&2
+              exit 1
+            fi
+            echo "traffic/$api: $(wc -l < /tmp/new.csv) day-rows fetched"
+            {
+              tail -n +2 "$csv"
+              cat /tmp/new.csv
+            } | awk -F, 'NF>=3 { rows[$1]=$0 } END { for (k in rows) print rows[k] }' \
+              | sort -t, -k1,1 > /tmp/body.csv
+            { echo "date,count,uniques"; cat /tmp/body.csv; } > "$csv.tmp"
+            mv "$csv.tmp" "$csv"
+          }
+
+          merge clones  clones  metrics/clones.csv count
+          merge views   views   metrics/views.csv  count
+
+          echo "--- metrics/clones.csv (tail) ---"; tail -5 metrics/clones.csv
+          echo "--- metrics/views.csv (tail) ---";  tail -5 metrics/views.csv
+
+      - name: Commit if changed
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A metrics/
+          if git diff --cached --quiet -- metrics/; then
+            echo "No traffic changes to commit."
+          else
+            git commit -m "chore(metrics): weekly traffic snapshot [skip ci]"
+            git push
+          fi
