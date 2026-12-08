@@ -1,22 +1,9 @@
-# Persists GitHub repo traffic (clones + views) past the 14-day API window.
+# Weekly snapshot of GitHub traffic (clones, views) into metrics/*.csv, keeping
+# history beyond the 14-day Traffic API window. Rows are de-duplicated by date.
+# Clones approximate plugin installs, since installing a plugin clones the repo.
 #
-# GitHub's Insights -> Traffic only keeps the last 14 days. This workflow runs
-# weekly, reads the traffic API, and merges each day's counts into committed
-# CSV files under metrics/ so the history accrues indefinitely. De-dupes by
-# date, so re-runs never double-count.
-#
-# Clones are the best available proxy for plugin installs: both
-# `claude plugin marketplace add` and `claude plugin install` do a git clone.
-#
-# Changes never go directly to main. Each run pushes to a bot/traffic-snapshot-*
-# branch and opens a PR against main. If a snapshot PR is still open, the run
-# adds to that PR's branch instead, so unmerged weeks are not lost.
-#
-# SETUP REQUIRED:
-# 1. Add a PAT (repo scope) as the TRAFFIC_TOKEN secret on this repo. The
-#    default GITHUB_TOKEN cannot read the /traffic API endpoint.
-# 2. Enable Settings -> Actions -> General -> "Allow GitHub Actions to create
-#    and approve pull requests" so GITHUB_TOKEN can open the snapshot PR.
+# Never pushes to main: each run commits to a bot/traffic-snapshot-* branch and
+# opens a PR, or adds to the snapshot PR that is still open.
 name: traffic-snapshot
 
 on:
@@ -27,6 +14,10 @@ on:
 permissions:
   contents: write
   pull-requests: write
+
+concurrency:
+  group: traffic-snapshot
+  cancel-in-progress: false
 
 jobs:
   snapshot:
@@ -63,7 +54,7 @@ jobs:
           set -euo pipefail
 
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::TRAFFIC_TOKEN secret is not set. The default GITHUB_TOKEN cannot read /traffic; add a PAT (repo scope) as TRAFFIC_TOKEN." >&2
+            echo "::error::TRAFFIC_TOKEN secret is not set." >&2
             exit 1
           fi
 
@@ -79,7 +70,7 @@ jobs:
               exit 1
             fi
             if [ ! -s /tmp/new.csv ]; then
-              echo "::error::traffic/$api returned no rows — expected recent daily data. Check TRAFFIC_TOKEN scope/push access." >&2
+              echo "::error::traffic/$api returned no rows." >&2
               exit 1
             fi
             echo "traffic/$api: $(wc -l < /tmp/new.csv) day-rows fetched"
