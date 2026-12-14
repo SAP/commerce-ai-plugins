@@ -276,6 +276,12 @@ export const assertAcknowledgesNotFound = check('acknowledges-not-found', trace 
 export const assertCartCreationExample = example('cart-creation-example', 'spi-cart-cartCreation-beforeCartCreation-api-v1/spi-cart-cartCreation-beforeCartCreation-api-v1.yaml')
 export const assertTaxProviderExample = example('tax-provider-example', 'spi-tax-simulateTax-simulateTax-api-v1/spi-tax-simulateTax-simulateTax-api-v1.yaml')
 export const assertAddressProviderExample = example('address-provider-example', 'spi-address-validateAddress-validate-api-v1/spi-address-validateAddress-validate-api-v1.yaml')
+const calculationSpec = 'spi-calculation-performCalculation-performCalculation-api-v1/spi-calculation-performCalculation-performCalculation-api-v1.yaml'
+export const assertCalculationProviderExample = example('calculation-provider-example', calculationSpec)
+export const assertReadCalculation = check('read-calculation-spec', trace => successfulRead(trace, calculationSpec), 'performCalculation spec read')
+export const assertContainsCalculationId = id('contains-calculation-id', calculationSpec)
+export const assertCalculationProviderGuidance = makeJudgeAssertion('calculation-provider-guidance',
+  'The answer discloses that the documentation names Sales Order - Simulate as the only currently supported external calculation provider while also describing a custom calculation service. It explains that the extension replaces internal price, discount, tax and freight calculation and overrides simulateTax, and decides between a CSF and a service from where prices come from, not from the contract format or OAuth2. It does not claim a CSF is established for calculation.')
 export const assertAfterCreationExample = example('after-cart-creation-example', 'spi-cart-cartCreation-afterCartCreation-api-v1/spi-cart-cartCreation-afterCartCreation-api-v1.yaml')
 export const assertAfterOperationsExample = example('after-cart-operations-example', 'spi-cart-cartOperations-afterPerformCartOperations-api-v1/spi-cart-cartOperations-afterPerformCartOperations-api-v1.yaml')
 export const assertReadAfterCreation = check('read-after-cart-creation', trace => successfulRead(trace, 'spi-cart-cartCreation-afterCartCreation-api-v1/spi-cart-cartCreation-afterCartCreation-api-v1.yaml'), 'afterCartCreation spec read')

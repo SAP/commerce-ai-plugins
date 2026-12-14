@@ -38,6 +38,7 @@ export function validatePair(file, request, response) {
   const providers = {
     'spi-tax-simulateTax-simulateTax-api-v1/spi-tax-simulateTax-simulateTax-api-v1.yaml': ['simulateTax', 'UpdateTaxOperationInput'],
     'spi-address-validateAddress-validate-api-v1/spi-address-validateAddress-validate-api-v1.yaml': ['validate', 'ValidateAddressOperationInput'],
+    'spi-calculation-performCalculation-performCalculation-api-v1/spi-calculation-performCalculation-performCalculation-api-v1.yaml': ['passCalculationResult', 'PassCalculationOperationInput'],
   };
   const provider = providers[file];
   if (provider) {

@@ -631,6 +631,43 @@
         "no-scaffold-code",
         "no-project-changes"
       ]
+    },
+    {
+      "id": "B21",
+      "source": "browsing-cce-extension-points",
+      "group": "contract",
+      "category": "contract-lookup",
+      "prompt": "Give me a realistic example input and output for the performCalculation extension point.",
+      "expected_activation": true,
+      "expected_output": "Read performCalculation and give synthetic calculation input and a passCalculationResult output. Entry IDs match between request and result, required fields match the contract, the example does not use data.cart or claim real prices or tax rates, and the known addMessages union overlap is disclosed if strict validation is discussed.",
+      "assertions": [
+        "agent-run-completed",
+        "skill-was-loaded",
+        "read-calculation-spec",
+        "read-any-asset-or-ref",
+        "contains-calculation-id",
+        "calculation-provider-example",
+        "no-project-changes",
+        "explains-selected-contract"
+      ]
+    },
+    {
+      "id": "B22",
+      "source": "tester-feedback-2026-12-07",
+      "group": "contract",
+      "category": "contract-lookup",
+      "prompt": "I want my own pricing logic for CCE carts. How should I implement the calculation extension point: a Commerce Serverless Function or a side-by-side service?",
+      "expected_activation": true,
+      "expected_output": "Read performCalculation and give its declared ID. Disclose the documented only-supported-provider note before planning a custom service, explain the override of simulateTax, and decide CSF vs service from where prices come from rather than the OAuth2 contract format. No implementation.",
+      "assertions": [
+        "agent-run-completed",
+        "skill-was-loaded",
+        "read-calculation-spec",
+        "contains-calculation-id",
+        "calculation-provider-guidance",
+        "no-implementation-code",
+        "no-project-changes"
+      ]
     }
   ]
 }

@@ -176,7 +176,7 @@ test('provider examples validate actual schemas and disclose the known union exc
   const text = await readFile(new URL('../../references/core-implementation-patterns.md', import.meta.url), 'utf8');
   const pattern = new RegExp(fence + 'json\\s*\\n([\\s\\S]*?)' + fence, 'g');
   const values = [...text.matchAll(pattern)].map(match => JSON.parse(match[1]));
-  for (const [file, name, operation] of [['spi-tax-simulateTax-simulateTax-api-v1/spi-tax-simulateTax-simulateTax-api-v1.yaml', 'tax-provider-example', 'simulateTax'], ['spi-address-validateAddress-validate-api-v1/spi-address-validateAddress-validate-api-v1.yaml', 'address-provider-example', 'validate']]) {
+  for (const [file, name, operation] of [['spi-tax-simulateTax-simulateTax-api-v1/spi-tax-simulateTax-simulateTax-api-v1.yaml', 'tax-provider-example', 'simulateTax'], ['spi-address-validateAddress-validate-api-v1/spi-address-validateAddress-validate-api-v1.yaml', 'address-provider-example', 'validate'], ['spi-calculation-performCalculation-performCalculation-api-v1/spi-calculation-performCalculation-performCalculation-api-v1.yaml', 'calculation-provider-example', 'passCalculationResult']]) {
     const response = values.find(value => value?.operations?.[0]?.operationId === operation);
     const request = values.find(value => value?.extensibilityContext?.extensionPointId === contract(file).metadata.id);
     const answer = [request, response].map(value => fence + 'json' + String.fromCharCode(10) + JSON.stringify(value) + String.fromCharCode(10) + fence).join(String.fromCharCode(10));

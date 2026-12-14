@@ -93,6 +93,7 @@ and response alternatives.
 | Cart enrichment | Creation-before has currency and incoming operations; operations-before also has an existing cart. Read after-hook specs for post-operation data. | Use only operations defined by that hook. Business-error alternatives and success requirements differ. |
 | Tax provider | `data` is a tax transaction, with its tax-specific fields; it is not `data.cart` and does not use cart's `apiContext.operations`. | Return the defined tax-result operation/data; do not substitute an empty cart-style response for calculated tax. |
 | Address providers | Validation accepts a submitted postal address; suggestion supports a structured postal address and an optional selected suggestion ID in a two-phase workflow. Each has its own schema. | Return the provider-specific `validate` or `suggest` operation and required result data. Read both specs for broad address discovery, and the relevant one for a focused implementation. |
+| Calculation provider | `data` is order-like calculation input (currency, net flag, locale, sales area, entries, optional customer, sales partners, addresses and shipments); it is not `data.cart` and has no prices. | Return `passCalculationResult` with per-entry costs and optional shipment costs, or the business-error alternative; an empty response is not a calculation result. |
 
 For cart before-hooks, a business violation is represented by the documented `error`
 object. The official quantity-validation sample returns `{}` on success. The bundled
@@ -108,11 +109,11 @@ statuses. Do not generalize this to every failure or extension point.
 
 ## Provider payload examples
 
-These synthetic payloads illustrate the selected contracts, not tax calculation or a
+These synthetic payloads illustrate the selected contracts, not tax or price calculation or a
 third-party integration implementation. Use the real provider's results in an implementation.
 HTTP 200 is the documented success representation; CSFs return the JSON object directly.
 
-**Strict-schema caveat:** the bundled tax/address response operation unions use `oneOf`,
+**Strict-schema caveat:** the bundled tax, address and calculation response operation unions use `oneOf`,
 but their permissive `addMessages` branch also matches the provider operations below.
 The intended provider-operation schemas accept these results; the enclosing response
 unions reject the overlap. Report this source inconsistency instead of claiming full
@@ -218,6 +219,65 @@ contract. Its `data.postalAddress` supplies structured search input; the optiona
 Return the `suggest` operation with the defined `postalAddress`, `suggestions`, and/or
 validation-error data. Read this schema for suggestion examples rather than changing a
 validation payload's ID and assuming the output is identical.
+
+### Calculation provider
+
+Read [performCalculation](../assets/core/spi-calculation-performCalculation-performCalculation-api-v1/spi-calculation-performCalculation-performCalculation-api-v1.yaml).
+Per the official [Perform Calculation](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/1699d2a470374f2daf7d34b35c46f042.html?locale=en-US&version=LATEST)
+and [sales order simulation](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/e982613a3a4147cc8e3bedc4df10a249.html?locale=en-US&version=LATEST)
+documentation, it is invoked whenever prices are calculated through the storefront cart
+creation, cart operations, cart import, checkout creation, and checkout operations APIs, for
+example when quantities or the delivery address change. The extension is configured with
+namespace `calculation`, subcontext `performCalculation` and type HTTPS. The documentation
+names Sales Order - Simulate (A2X, OData V4) as the only currently supported external
+calculation provider, while the sales order simulation page also allows a custom
+calculation service; disclose this conflict before planning one. The illustrative amounts
+below are synthetic, not a recommended pricing or tax algorithm.
+
+**Example: Calculation request**
+
+```json
+{
+  "commerceContext": { "storeId": "example-store" },
+  "extensibilityContext": {
+    "extensionPointId": "sap.ccm.calculation.performCalculation.performCalculation",
+    "triggeredAt": "2026-11-09T10:00:00Z",
+    "id": "123e4567-e89b-12d3-a456-426614174900"
+  },
+  "data": {
+    "currency": { "code": "USD" },
+    "net": true,
+    "locale": "en-US",
+    "salesArea": { "salesOrganization": "1000", "distributionChannel": "10", "division": "00" },
+    "entries": [
+      { "id": "1f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41", "productId": "SKU-A", "quantity": 2, "salesMeasureUnit": { "code": "PC", "isoCode": "PCE" } },
+      { "id": "2f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41", "productId": "SKU-B", "quantity": 1, "salesMeasureUnit": { "code": "PC", "isoCode": "PCE" } }
+    ]
+  }
+}
+```
+
+**Example: Calculation response**
+
+```json
+{
+  "operations": [{
+    "operationId": "passCalculationResult",
+    "data": {
+      "currencyCode": "USD",
+      "entries": [
+        { "id": "1f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41", "costs": [{ "type": "product", "basePrice": 50,
+          "appliedDiscounts": [{ "code": "EXAMPLE_PCT", "group": "entryDiscount", "type": "percent", "rate": 10, "value": 10 }],
+          "appliedTaxes": [{ "code": "EXAMPLE_TAX", "rate": 8, "value": 7.2, "absolute": false }] }] },
+        { "id": "2f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41", "costs": [{ "type": "product", "basePrice": 50,
+          "appliedDiscounts": [],
+          "appliedTaxes": [{ "code": "EXAMPLE_TAX", "rate": 8, "value": 4, "absolute": false }] }] }
+      ],
+      "shipmentCosts": { "costLevel": "global", "costs": [{ "type": "shippingFee", "basePrice": 5, "appliedDiscounts": [], "appliedTaxes": [] }] }
+    }
+  }]
+}
+```
 
 
 ## Implementation choices
@@ -552,5 +612,6 @@ guide's landing page:
 
 - [CCE Extensibility Guide](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/18cb258adbe045fe96718d63693ed121.html?locale=en-US&version=LATEST)
 - [Commerce Serverless Functions](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/b229221281234be7aec79473b35421b3.html?locale=en-US&version=LATEST)
+- [Sales order simulation](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/e982613a3a4147cc8e3bedc4df10a249.html?locale=en-US&version=LATEST)
 - [Sample integrations](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/8554cf8aa6d643c7a1a1580c361a7946.html?locale=en-US&version=LATEST)
 - [Service provider samples](https://github.com/SAP-samples/commerce-cloud-erp-extensibility-samples/tree/main/service-provider-integrations)

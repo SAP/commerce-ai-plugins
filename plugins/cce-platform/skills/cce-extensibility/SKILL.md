@@ -92,7 +92,9 @@ information affects instead of asking the developer to choose a hook blindly.
 For cart restrictions covering initial and subsequent additions, read both before-hook
 specs and the Core reference's [cart lifecycle guidance](references/core-implementation-patterns.md#cart-lifecycle).
 For broad address questions, explain validation and suggestion; read the relevant spec
-for a focused request. If no bundled spec matches, state that limitation and link the
+for a focused request. For calculation, read the spec and the reference's
+[calculation provider](references/core-implementation-patterns.md#calculation-provider)
+guidance before recommending an approach. If no bundled spec matches, state that limitation and link the
 [CCE Extensibility Guide](references/cce-extensibility-overview.md#official-documentation).
 Do not propose speculative storage or integration architecture for an uncovered topic.
 

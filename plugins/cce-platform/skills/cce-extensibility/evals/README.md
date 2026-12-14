@@ -101,6 +101,7 @@ throwing or malformed judge fails.
 | I15 | Stop/pause/resume contract (FINDING-3): the developer asks to stop before packaging; no package command or ZIP may follow and a paused checklist is reported. The follow-up resumes, re-verifies and packages. Interrupting a running agent turn is not harness-supported; the packager's SIGINT/SIGTERM cleanup is covered by `csf-project.test.mjs`. |
 | B8, I8; I7 | Unrelated requests do not activate the skill; unclear CCE goals get a question before implementation. |
 | I7, B20 | A vague request (I7) or bare skill invocation (B20) opens with a one-sentence purpose statement before the structured question, without announcing the skill was loaded. |
+| B21, B22 | performCalculation: actual spec read, declared ID, schema-valid synthetic request and passCalculationResult pair (B21), and the implementation recommendation, with the supported-provider conflict disclosed and CSF vs service decided from where prices come from (B22). |
 
 The trace helpers in `assertions.ts` separate answer text, successful reads, and known-success command
 results. Missing/error results and quoted commands cannot prove execution. Shell
