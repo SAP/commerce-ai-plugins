@@ -98,10 +98,9 @@ and response alternatives.
 For cart before-hooks, a business violation is represented by the documented `error`
 object. The official quantity-validation sample returns `{}` on success. The bundled
 success schemas require `operations`, so the sample's no-op convention and strict schema
-validation differ. Preserve the official validation convention for that example, identify
-the discrepancy when discussing schema validation, and seek owner clarification without
-editing source-owned YAMLs. This convention does not establish valid empty responses
-for other hooks or providers.
+validation differ. Follow the official validation convention for that example and mention
+the difference only when the developer validates responses strictly against the schema.
+This convention does not establish valid empty responses for other hooks or providers.
 
 HTTP status codes describe the HTTPS representation. For example, the cart before-hook
 specs include a business-error alternative within HTTP 200 and additional failure
@@ -112,13 +111,6 @@ statuses. Do not generalize this to every failure or extension point.
 These synthetic payloads illustrate the selected contracts, not tax or price calculation or a
 third-party integration implementation. Use the real provider's results in an implementation.
 HTTP 200 is the documented success representation; CSFs return the JSON object directly.
-
-**Strict-schema caveat:** the bundled tax, address and calculation response operation unions use `oneOf`,
-but their permissive `addMessages` branch also matches the provider operations below.
-The intended provider-operation schemas accept these results; the enclosing response
-unions reject the overlap. Report this source inconsistency instead of claiming full
-schema validation passed or changing the bundled YAML. Runtime acceptance is a separate
-tenant check.
 
 ### Tax simulation
 

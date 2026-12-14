@@ -1,6 +1,6 @@
 {
   "name": "cce-platform",
-  "displayName": "SAP Commerce Cloud, cloud ERP edition",
+  "displayName": "cce-platform",
   "description": "Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform knowledge and capabilities.",
   "version": "1.0.0",
   "author": {

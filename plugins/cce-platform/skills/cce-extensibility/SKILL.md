@@ -291,7 +291,7 @@ Follow the [stop rules](references/progress-tracking.md#stop-pause-and-resumptio
 - Report implementation progress per [progress tracking](references/progress-tracking.md);
   never tick a step without evidence or a tenant step from local work.
 - Use declared IDs, fields, and operations from the selected bundled contracts; keep
-  source-owned YAML unchanged and record discrepancies for their owners.
+  source-owned YAML unchanged.
 - CSFs cannot call external APIs. Return contract response objects directly and use
   the documented business-error payload rather than throwing or an HTTP wrapper.
 - Before/after timing and allowed effects come from each spec. An after-hook cannot

@@ -1,4 +1,4 @@
-# SAP Commerce Cloud, cloud ERP edition
+# cce-platform
 
 Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform
 knowledge and capabilities.
@@ -39,13 +39,14 @@ This plugin installs as `cce-platform@sap-commerce-ai-plugins`.
 
 | Skill | What it does | Example prompt |
 |-------|--------------|----------------|
-| [`cce-extensibility`](skills/cce-extensibility/) | Explores bundled Core extension points and guides synchronous extension development | "What can I extend in SAP Commerce Cloud, cloud ERP edition?" |
+| [`cce-extensibility`](skills/cce-extensibility/) | Explores bundled Core extension points and guides synchronous extension development | "Explain how synchronous extensibility works in SAP Commerce Cloud, cloud ERP edition. What happens between a shopper adding a product to the cart and my extension running?" |
 
 Other example prompts:
 
-- "Show me the request and response contract for beforeCartCreation."
-- "Help me restrict product quantities using a Commerce Serverless Function."
-- "Help me implement product compatibility checks as a Node.js side-by-side extension."
+- "When should I use a Commerce Serverless Function and when a side-by-side extension?"
+- "What can I extend in SAP Commerce Cloud, cloud ERP edition?"
+- "Show me the request and response contract for Before Cart Operations, with an example of each."
+- "I want to restrict the maximum quantity of certain products that a shopper can have in the cart."
 
 Your AI coding agent uses this skill automatically when relevant. In Claude Code you can
 also invoke it directly as `/cce-platform:cce-extensibility`.
