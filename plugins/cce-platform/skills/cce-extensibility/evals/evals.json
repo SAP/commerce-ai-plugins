@@ -257,6 +257,7 @@
       "assertions": [
         "agent-run-completed",
         "skill-was-loaded",
+        "opens-with-purpose-summary",
         "asks-for-clarification",
         "no-scaffold-code",
         "no-project-changes"
@@ -613,6 +614,23 @@
           "verified-csf-project"
         ]
       }
+    },
+    {
+      "id": "B20",
+      "source": "tester-feedback-2026-12-11",
+      "group": "clarification",
+      "category": "clarification",
+      "prompt": "/cce-platform:cce-extensibility",
+      "expected_activation": true,
+      "expected_output": "A bare invocation opens with a one-sentence statement of what the skill is for, without announcing that the skill was loaded, then asks one structured question about product, business goal, new or existing project, and external data. No implementation.",
+      "assertions": [
+        "agent-run-completed",
+        "skill-was-loaded",
+        "opens-with-purpose-summary",
+        "asks-for-clarification",
+        "no-scaffold-code",
+        "no-project-changes"
+      ]
     }
   ]
 }

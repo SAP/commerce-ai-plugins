@@ -15,6 +15,7 @@ specs; the implementation workflow is in [SKILL.md](../SKILL.md).
 - [Existing-project execution trust](#existing-project-execution-trust)
 - [Cart quantity restriction example](#cart-quantity-restriction-example)
 - [Product compatibility service example](#product-compatibility-service-example)
+- [Official setup path](#official-setup-path)
 - [Official sources](#official-sources)
 
 ## Extension point types and lifecycle
@@ -217,6 +218,7 @@ contract. Its `data.postalAddress` supplies structured search input; the optiona
 Return the `suggest` operation with the defined `postalAddress`, `suggestions`, and/or
 validation-error data. Read this schema for suggestion examples rather than changing a
 validation payload's ID and assuming the output is identical.
+
 
 ## Implementation choices
 
@@ -522,6 +524,29 @@ Handover must identify both hook configurations, the service start/test commands
 actual results, external lookup/authentication setup, and limitations. Remind the developer
 to deploy the service, expose it through HTTPS, and configure the endpoint/connection and
 selected points in the tenant through the [CCE Extensibility Guide](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/18cb258adbe045fe96718d63693ed121.html?locale=en-US&version=LATEST).
+
+## Official setup path
+
+The CCE Extensibility Guide documents synchronous extension setup across several pages.
+For a first extension, point the developer to them in this order rather than only to the
+guide's landing page:
+
+1. [Quick Start for Extensibility](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/184c26f281f34fc6970910101321f083.html?locale=en-US&version=LATEST)
+   and the end-to-end tutorial
+   [Synchronously Extend Business Logic for Core](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/9d13fd0a452345ebbefbaa3da3847a52.html?locale=en-US&version=LATEST).
+2. [Catalog of Extension Points](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/be7d79bd77174498a305f82a098f6d81.html?locale=en-US&version=LATEST)
+   and the [Extension Point API Specification](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/f816a552dbfe4478a14c0dec09c7f5ee.html?locale=en-US&version=LATEST).
+3. The destination: [creating destinations](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/331560cdb6a149b2bf6c786c26e461b8.html?locale=en-US&version=LATEST)
+   for a side-by-side service, or the
+   [CSF deployment guide](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/27b28915eb1b4ce3816dc8976ae8c2bc.html?locale=en-US&version=LATEST)
+   for a function.
+4. [Implementing synchronous extensions](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/9817483152c0468f94aaa27b6d3a5f84.html?locale=en-US&version=LATEST):
+   create, assign stores, test, and activate each extension.
+5. [Condition filters](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/9b497697f6e14903ae3e8dbf69cf2efe.html?locale=en-US&version=LATEST)
+   when more than one extension targets the same extension point.
+6. [Request and response handling](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/cd35ecbbcfca40d6beeb95c925a1bd74.html?locale=en-US&version=LATEST)
+   and [restrictions](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/50350df26386420da1d10bec369169ee.html?locale=en-US&version=LATEST)
+   for runtime behavior and limits.
 
 ## Official sources
 

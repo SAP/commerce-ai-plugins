@@ -68,8 +68,15 @@ skip this step.
 Use a clear business goal to locate candidate specs in the index, then read the YAMLs
 before recommending extension points. The developer need not know a hook's name.
 For broad discovery, read the index first; for a named contract, read that spec directly.
-When the request is too vague to act on (for example "help me extend Commerce"), do not
-answer with a single open-ended question. Ask one structured question that names the
+When the skill is invoked without a request, or the request is too vague to act on (for
+example "help me extend Commerce"), open with one sentence on what the skill is for, for
+example: "This skill helps you extend SAP Commerce Cloud, cloud ERP edition (CCE) Core with
+synchronous extensions: it explains the bundled cart, tax, address, and calculation
+extension-point contracts and helps you build them as a Commerce Serverless Function or a
+side-by-side service." Do not announce that the skill was loaded; scope limits belong in the
+question that follows. For a first-time developer, also link the official
+[Quick Start for Extensibility](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/184c26f281f34fc6970910101321f083.html?locale=en-US&version=LATEST).
+Then do not answer with a single open-ended question. Ask one structured question that names the
 specific dimensions you need: the Commerce product/edition, the concrete business goal
 (for example a cart restriction, tax, address, or calculation behavior), whether this is a
 new project or an enhancement to existing code, and whether it needs external
@@ -252,11 +259,21 @@ completed implementation or a verified ZIP.
 
 For an implemented CSF, identify the verified ZIP and describe upload/function configuration
 and a separate Synchronous Extension configuration for every selected hook, followed by tenant
-test/activation through the [CSF documentation](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/b229221281234be7aec79473b35421b3.html?locale=en-US&version=LATEST).
+test/activation through the [CSF documentation](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/b229221281234be7aec79473b35421b3.html?locale=en-US&version=LATEST)
+and [implementing synchronous extensions](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/9817483152c0468f94aaa27b6d3a5f84.html?locale=en-US&version=LATEST).
 
 For a side-by-side service, explicitly remind the developer to **deploy the service**, expose
 it through **HTTPS**, and configure the endpoint/connection and selected extension points
-in the tenant through the [CCE Extensibility Guide](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/18cb258adbe045fe96718d63693ed121.html?locale=en-US&version=LATEST).
+in the tenant. Link the specific setup pages rather than only the guide landing page:
+[creating destinations](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/331560cdb6a149b2bf6c786c26e461b8.html?locale=en-US&version=LATEST)
+for the endpoint and authentication,
+[implementing synchronous extensions](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/9817483152c0468f94aaa27b6d3a5f84.html?locale=en-US&version=LATEST)
+for creating, testing and activating each extension, and
+[condition filters](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/9b497697f6e14903ae3e8dbf69cf2efe.html?locale=en-US&version=LATEST)
+when more than one extension targets the same extension point, all within the
+[CCE Extensibility Guide](https://help.sap.com/docs/CC_CEE/ad2d84908ea94e9a83c3a8e7c3e41646/18cb258adbe045fe96718d63693ed121.html?locale=en-US&version=LATEST).
+The reference's [official setup path](references/core-implementation-patterns.md#official-setup-path)
+lists the order of these pages.
 Include the relevant authentication/setup requirements without inventing tenant values.
 
 ## Stop, Pause and Resumption

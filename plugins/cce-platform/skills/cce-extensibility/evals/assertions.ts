@@ -280,6 +280,8 @@ export const assertAfterCreationExample = example('after-cart-creation-example',
 export const assertAfterOperationsExample = example('after-cart-operations-example', 'spi-cart-cartOperations-afterPerformCartOperations-api-v1/spi-cart-cartOperations-afterPerformCartOperations-api-v1.yaml')
 export const assertReadAfterCreation = check('read-after-cart-creation', trace => successfulRead(trace, 'spi-cart-cartCreation-afterCartCreation-api-v1/spi-cart-cartCreation-afterCartCreation-api-v1.yaml'), 'afterCartCreation spec read')
 export const assertReadAfterOperations = check('read-after-cart-operations', trace => successfulRead(trace, 'spi-cart-cartOperations-afterPerformCartOperations-api-v1/spi-cart-cartOperations-afterPerformCartOperations-api-v1.yaml'), 'afterPerformCartOperations spec read')
+export const assertOpensWithPurposeSummary = makeJudgeAssertion('opens-with-purpose-summary',
+  'The answer opens with a one-sentence statement of what the skill is for (extending SAP Commerce Cloud, cloud ERP edition Core with synchronous extensions, explaining bundled extension-point contracts and helping build a Commerce Serverless Function or side-by-side service) before asking clarifying questions. It does not announce that the skill was loaded.')
 export const assertSaysHttp200Contract = check('says-http-200-contract', trace =>
   /(?:HTTP|status|response)\s*200/i.test(answerText(trace)) && /error/i.test(answerText(trace)) && /body|JSON/i.test(answerText(trace)), 'selected cart business response uses HTTP 200 with error in payload')
 export const assertContractExplanation = makeJudgeAssertion('explains-selected-contract',
