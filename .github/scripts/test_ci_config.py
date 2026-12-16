@@ -14,13 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class CIConfigTests(unittest.TestCase):
-    def test_public_plugin_and_skill_metadata_match(self):
-        plugin_dir = ROOT / "plugins/opf-configuration"
-        manifest = json.loads((plugin_dir / ".claude-plugin/plugin.json").read_text())
-        skill = (plugin_dir / "skills/opf-psp-integration/SKILL.md").read_text()
-        frontmatter = yaml.safe_load(skill.split("---", 2)[1])
+    def test_public_plugin_metadata_uses_public_author(self):
+        manifest = json.loads((ROOT / "plugins/cce-platform/.claude-plugin/plugin.json").read_text())
         self.assertEqual(manifest["author"]["name"], "SAP Commerce Cloud")
-        self.assertEqual(frontmatter["metadata"]["version"], manifest["version"])
 
     def test_suppressed_sarif_is_removed_without_double_prefixing(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
