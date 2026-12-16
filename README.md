@@ -4,9 +4,8 @@
 
 ## Description
 
-`commerce-ai-plugins` is a collection of AI plugins for building on
-SAP Commerce Cloud, including Public Cloud and cloud ERP edition solutions, and
-related storefronts.
+`commerce-ai-plugins` is a collection of plugins for AI coding agents to help build
+projects faster on SAP Commerce Cloud solutions.
 
 The plugins bundle agent assets that extend AI coding agents with
 product-specific workflows and domain knowledge. Skills follow the open
@@ -14,13 +13,11 @@ product-specific workflows and domain knowledge. Skills follow the open
 Cursor, GitHub Copilot, OpenAI Codex, and [other clients](https://agentskills.io/clients).
 See each plugin's README for its tested harness and model.
 
-The agent skills in these plugins are designed to work alongside MCP servers or
-CLIs, which expose product capabilities as tools that AI agents can call.
-
 ## Available Plugins
 
 | Plugin | Description |
 | --- | --- |
+| [cce-platform](plugins/cce-platform/README.md) | Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform knowledge and capabilities. |
 | [opf-configuration](plugins/opf-configuration/README.md) | Provision and validate SAP Commerce Cloud, open payment framework-Plus PSP integrations against a pre-production tenant with sandbox PSP credentials. |
 
 ## Download and Installation
@@ -29,7 +26,7 @@ This repository is also a plugin marketplace. A **plugin** is a collection of on
 
 The setup depends on which AI agent you use:
 
-- **For Claude Code**: in your terminal, run `claude plugin marketplace add SAP/commerce-ai-plugins` to add the marketplace, then install a selected plugin, for example `claude plugin install opf-configuration@sap-commerce-ai-plugins`
+- **For Claude Code**: in your terminal, run `claude plugin marketplace add SAP/commerce-ai-plugins` to add the marketplace, then install a selected plugin, for example `claude plugin install cce-platform@sap-commerce-ai-plugins`
 
 - **For other AI agents**: Skills follow the [Agent Skills](https://agentskills.io) open standard. Consult your agent's documentation for how to load them:
 

@@ -1,0 +1,756 @@
+openapi: "3.0.3"
+info:
+  title: "Extensibility After Cart Creation"
+  description: "Allows backend developers to implement and execute custom logic after creating the customer's cart. Supports Extensibility development."
+  license:
+    name:
+      "Use of this file is subject to the terms of your agreement with SAP SE\
+            \ or its affiliates respecting the use of the SAP product for which this file\
+            \ relates."
+  version: "1.0.0"
+externalDocs:
+  description: "SAP Commerce Cloud"
+  url: "https://www.sap.com"
+servers:
+  - url: "http://localhost:9001/cartProvider"
+    description: "Generated server url"
+security:
+  - oauth2_Password:
+      - "basic"
+  - oauth2_client_credentials:
+      - "extended"
+tags:
+  - name: "Carts"
+paths:
+  /carts/createCart/after:
+    parameters:
+      - $ref: '#/components/parameters/acceptLanguageHeader'
+    post:
+      tags:
+        - "Carts"
+      summary: "Extension point interface definition."
+      description: "Interface for implementing extension point that invokes after a cart is successfully created. This extension point enables post-creation operations such as adding promotional items, invoking external integrations, applying business rules, or initiating additional workflows based on the newly created cart."
+      operationId: "createCartAfter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtensionRequest"
+            examples:
+              extensionRequestExample:
+                value:
+                  commerceContext:
+                    storeId: "sampleStoreId"
+                  extensibilityContext:
+                    extensionPointId: "sap.ccm.cart.cartCreation.afterCartCreation"
+                    triggeredAt: "2024-03-16T15:00:00.000Z"
+                    id: "67cd0f86-50af-461a-9c0e-12e04d52ebe0"
+                  data:
+                    cart:
+                      id: "d5427f46-d3b5-4292-abd0-97ae39458a46"
+                      net: true
+                      price:
+                        originalTotal: 900
+                        discount:
+                          total: 262.55
+                          items:
+                            - appliedValue: 73.05
+                              reference:
+                                source: Discount
+                                value: 10
+                                type: PERCENT
+                            - appliedValue: 20
+                              reference:
+                                source: Discount
+                                value: 20
+                                type: ABSOLUTE
+                        tax:
+                          total: 31.87
+                          items:
+                            - taxName: CA STATE TAX
+                              rate: 3
+                              value: 19.12
+                              jurisName: CALIFORNIA
+                            - taxName: CA CITY TAX
+                              rate: 2
+                              value: 12.75
+                              jurisName: LOS ANGELES
+                        total: 669.32
+                        items:
+                          - type: entry
+                            originalTotal: 900
+                            discount:
+                              total: 169.5
+                            tax:
+                              total: 36.53
+                            total: 767.03
+                      entries:
+                        - id: "c5427f46-d3b5-4292-abd0-97ae39458a45"
+                          basePrice: 100
+                          quantity: 6
+                          price:
+                            originalTotal: 600
+                            discount:
+                              total: 90
+                              items:
+                                - appliedValue: 30
+                                  reference:
+                                    source: Discount
+                                    value: 5
+                                    type: PERCENT
+                                - appliedValue: 60
+                                  reference:
+                                    source: Discount
+                                    value: 60
+                                    type: ABSOLUTE
+                            tax:
+                              total: 25.5
+                              items:
+                                - taxName: CA STATE TAX
+                                  rate: 3
+                                  value: 15.3
+                                  jurisName: CALIFORNIA
+                                - taxName: CA CITY TAX
+                                  rate: 2
+                                  value: 10.2
+                                  jurisName: LOS ANGELES
+                            total: 535.5
+                          image: "/medias/?context=bWFzdGVyfGltYWdlc3wyMzI5fGltYWdlL2pwZWd8YUdSbEwyZ3hOUzg0TnprM05UTTBORFV6Tnprd3w4MTQ4YmU2NGI1YzRmOTY0ZTY4NmNhMGNlOGNiMzgzNGNjMmYwZGUwZjZiOTgwYWYxNmMzY2EwMDU0MWZhNDI0"
+                          name: "Camera DC-52"
+                          productId: "779841"
+                        - id: "945d1386-2be7-42be-a044-bedd5dc1dc2f"
+                          basePrice: 20
+                          quantity: 15
+                          price:
+                            originalTotal: 300
+                            discount:
+                              total: 79.5
+                              items:
+                                - appliedValue: 75
+                                  reference:
+                                    source: Discount
+                                    value: 75
+                                    type: ABSOLUTE
+                                - appliedValue: 4.5
+                                  reference:
+                                    source: Discount
+                                    value: 2
+                                    type: PERCENT
+                            tax:
+                              total: 11.03
+                              items:
+                                - taxName: USA COUNTRY TAX
+                                  rate: 3
+                                  value: 6.62
+                                  jurisName: USA
+                                - taxName: USA STATE TAX
+                                  rate: 2
+                                  value: 4.41
+                                  jurisName: CALIFORNIA
+                            total: 231.53
+                          image: "/medias/?context=bWFzdGVyfGltYWdlc3wyMzI5fGltYWdlL2pwZWd8YUdSbEwyZ3hOUzg0TnprM05UTTBORFV6Tnprd3w4MTQ4YmU2NGI1YzRmOTY0ZTY4NmNhMGNlOGNiMzgzNGNjMmYwZGUwZjZiOTgwYWYxNmMzY2EwMDU0MWZhNDI0"
+                          name: "Camera DC-53"
+                          productId: "779842"
+                      salesChannelId: "my-sales-channel"
+                      currency:
+                        code: "USD"
+                        name: "US Dollar"
+                        symbol: "$"
+        required: true
+      responses:
+        "200":
+          description: "Successful operation."
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ExtensionResponse'
+                  - $ref: '#/components/schemas/BusinessValidationError'
+              examples:
+                extensionResponseExample:
+                  value:
+                    operations:
+                      - operationId: "addToCart"
+                        data:
+                          productId: "350176"
+                          quantity: 10
+                      - operationId: "addMessages"
+                        data:
+                          messages:
+                            - kind: "info"
+                              code: "discount_available"
+                              message:
+                                "You have a discount available in your account\
+                                                            \ that can be applied to the cart!"
+                              target: "cart.entries[3]"
+                errorExample:
+                  value:
+                    error:
+                      code: validation_violation
+                      message: The cart could not be created
+                      target: cart/v1/b2c-us/carts/
+                      details:
+                        - code: invalid_value
+                          message: "Invalid value of currency  : currency code ABC is not a ISO currency code"
+                          target: currency
+        "400":
+          description: "Bad request. The request was invalid or cannot be served."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessValidationError"
+        "401":
+          description: "Unauthorized. Authentication credentials were missing or invalid."
+        "403":
+          description: "Forbidden. The request is understood, but it has been refused or access is not allowed."
+        "404":
+          description: "Not found. The requested resource could not be found."
+        "408":
+          description: "Request timeout. The server timed out waiting for the request."
+        "500":
+          description: "Internal Server Error"
+      security:
+        - oauth2_Password:
+            - "basic"
+        - oauth2_client_credentials:
+            - "extended"
+components:
+  schemas:
+    ExtensionRequest:
+      description: "Outbound request payload sent to the external system or function."
+      required:
+        - "commerceContext"
+        - "data"
+        - "extensibilityContext"
+      type: "object"
+      properties:
+        commerceContext:
+          type: "object"
+          properties:
+            storeId:
+              type: "string"
+              description:
+                "Identifier of the store from which this extension point\
+                                \ was invoked, if applicable."
+              example: "sampleStoreId"
+          description:
+            "Commerce context containing a fixed set of fields that provides\
+                        \ the extension point with context data."
+        extensibilityContext:
+          type: "object"
+          description: "Details about the invoked extension point."
+          required:
+            - "extensionPointId"
+            - "triggeredAt"
+            - "id"
+          properties:
+            extensionPointId:
+              type: "string"
+              description: "Extension point identifier."
+              example: "sap.ccm.cart.cartCreation.afterCartCreation"
+            triggeredAt:
+              type: "string"
+              example: "2024-03-16T15:00:00.000Z"
+              description: "Date and time the extension point was invoked."
+              format: "date-time"
+            id:
+              type: "string"
+              description:
+                "Identifier of the synchronous extension associated to\
+                                \ the extension point that was invoked."
+              example: "67cd0f86-50af-461a-9c0e-12e04d52ebe0"
+        data:
+          required:
+            - "cart"
+          type: "object"
+          properties:
+            cart:
+              $ref: "#/components/schemas/Cart"
+          description:
+            "Business object data associated to the After Add To Cart extension\
+                        \ point."
+    ExtensionResponse:
+      type: "object"
+      description: "Inbound response payload sent from the Destination.\nMultiple operations can be returned, the same operation type can appear multiple times. Only can receive and process addToCart and addMessages operations."
+      required:
+        - "operations"
+      properties:
+        operations:
+          type: "array"
+          minItems: 0
+          maxItems: 10
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/AddToCart"
+              - $ref: "#/components/schemas/AddMessagesOperation"
+    AddToCart:
+      required:
+        - "data"
+        - "operationId"
+      type: "object"
+      description: "Adds product into the cart.\n\n **When to use**: When a customer adds product into their cart. \n\n **Behavior**:\n  - If quantity is set to 0, the operation will fail\n  - If quantity exceeds available stock, the operation will fail\n  - This operation can appear multiple times in a response to add different cart entries \n\n **Constraints**:\n - Products must be existing in the system\n - Quantity must be greater than 0"
+      properties:
+        operationId:
+          type: "string"
+          enum:
+            - "addToCart"
+          description: "Cart operation identifier."
+          example: "addToCart"
+        data:
+          $ref: "#/components/schemas/AddToCartInput"
+    AddToCartInput:
+      required:
+        - "productId"
+        - "quantity"
+      type: "object"
+      properties:
+        productId:
+          $ref: "#/components/schemas/ProductId"
+        quantity:
+          $ref: "#/components/schemas/Quantity"
+      description: "addToCart operation data."
+    AddMessagesOperation:
+      type: object
+      properties:
+        operationId:
+          type: string
+          enum:
+            - addMessages
+          description: Utilize the 'addMessages' operationId to provide additional information in the form of warning and info messages. You should not communicate error messages with this option. These messages are intended to enhance the comprehension of various operations by offering supplementary details and additional information after successfully executing operations. Messages are designed to address scenarios with a context of a specific operation. It's important to note that messages are not persisted, which means there are no guarantees for the delivery of messages beyond the underlying protocol.
+          example: addMessages
+        data:
+          type: object
+          properties:
+            messages:
+              type: array
+              items:
+                $ref: '#/components/schemas/InfoOrWarningMessage'
+          example:
+            messages:
+              - kind: info
+                code: discount_available
+                message: You have a discount available in your account that can be applied to the cart!
+              - kind: warning
+                code: low_stock_product
+                message: Only 2 units are available!
+                target: cart.line[2]
+      required:
+        - operationId
+        - data
+    InfoOrWarningMessage:
+      type: object
+      required:
+        - kind
+        - code
+        - message
+      properties:
+        kind:
+          type: string
+          description: Info messages indicate that an expected event has occurred, the application has reached an anticipated state, or there's additional information useful for the API consumer. Info messages should not contain critical information about issues that prevent successful execution of the operation now and in future scenarios.  Warning messages signal that an unexpected event has occurred, or an application may be in an unstable state. It can describe potential issues that could lead to an error in the future, requiring additional actions from the API consumer. It's important to note that the presence of warning messages doesn't signify an immediate application failure. API consumers should pay attention to these messages as they provide vital information necessary for the immediate and successful execution of the relevant operation. In cases where warning messages might potentially lead to future error scenarios, its imperative that these error scenarios are well-described and not reliant on the warning messages themselves.
+          example: warning
+        code:
+          type: string
+          description: Technical code of the info or warning situation used by clients for technical handling. Code should use snake_case format.
+          example: low_stock_product
+        message:
+          type: string
+          description: User-friendly message describing the info or warning message. This field MAY be localized.
+          example: Your shopping cart contains items that are currently low in stock. Proceed with your order promptly to secure these items before they sell out.
+        target:
+          type: string
+          description: Target attribute for the message. This may be empty if the message is not specific. If the message is specific, it should contain a target attribute which specifies the element in the request data causing the inclusion of the message. The target attribute should use the bean notation expression, such as product.variants[3].name.
+    Cart:
+      required:
+        - "currency"
+        - "id"
+        - "net"
+        - "price"
+        - "salesChannelId"
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          description:
+            "Cart identifier using the UUID format.\nA UUID is a universally\
+                        \ unique identifier represented as 32 hexadecimal (base-16) digits.\n\
+                        Its format is five groups separated by four hyphens, in the form of 8-4-4-4-12."
+          format: "uuid"
+          example: "d5427f46-d3b5-4292-abd0-97ae39458a46"
+        net:
+          type: "boolean"
+          description: "Indicator if the price is net-value or not. If the value is 'true', then the price is net-value."
+          example: true
+        price:
+          $ref: "#/components/schemas/Price"
+        entries:
+          minItems: 0
+          type: "array"
+          description: "Entries of the cart."
+          items:
+            $ref: "#/components/schemas/CartEntry"
+        salesChannelId:
+          type: "string"
+          minLength: 2
+          maxLength: 48
+          pattern: "^[a-zA-Z0-9][a-zA-Z0-9_\\-.]*[a-zA-Z0-9]$|^[a-zA-Z0-9]$"
+          description: "Sales channel identifier."
+          example: "my-sales-channel"
+        currency:
+          $ref: "#/components/schemas/Currency"
+      description: "Cart."
+    Currency:
+      required:
+        - "code"
+        - "name"
+        - "symbol"
+      type: "object"
+      properties:
+        code:
+          type: "string"
+          pattern: "^[A-Z]{3}$"
+          description: "ISO code of the currency."
+          example: "USD"
+        name:
+          type: "string"
+          maxLength: 255
+          description: "Name of the currency."
+          example: "US Dollar"
+        symbol:
+          type: "string"
+          maxLength: 255
+          description: "Symbol of the currency."
+          example: "$"
+      description: "Currency that is used for the domain."
+    CartEntry:
+      required:
+        - "basePrice"
+        - "id"
+        - "image"
+        - "name"
+        - "price"
+        - "productId"
+        - "quantity"
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          description: |-
+            Cart entry identifier in UUID format.
+            A UUID is a universally unique identifier represented as 32 hexadecimal (base-16) digits.
+            Its format is five groups separated by four hyphens, in the form of 8-4-4-4-12.
+          format: "uuid"
+          example: "c5427f46-d3b5-4292-abd0-97ae39458a45"
+        basePrice:
+          type: "number"
+          description:
+            "<p>Base price of the product. The value varies depending on\
+                        \ the store configuration:</p>\n<ul class=\"p-rich_text_list p-rich_text_list__bullet\"\
+                        >\n<li>If the net flag is on, the value is the product's net price.</li>\n\
+                        <li>If the net flag is off, the value is the product's net price plus\
+                        \ the tax on the product.</li>\n</ul>"
+          example: 99.89
+        quantity:
+          type: "integer"
+          minimum: 1
+          description: "Total number of products in the entry."
+          format: "int64"
+          example: 2
+        price:
+          $ref: "#/components/schemas/Price"
+        image:
+          type: "string"
+          format: "uri-reference"
+          description: "URL address of the product image."
+          example: "/medias/?context=bWFzdGVyfGltYWdlc3wyMzI5fGltYWdlL2pwZWd8YUdSbEwyZ3hOUzg0TnprM05UTTBORFV6Tnprd3w4MTQ4YmU2NGI1YzRmOTY0ZTY4NmNhMGNlOGNiMzgzNGNjMmYwZGUwZjZiOTgwYWYxNmMzY2EwMDU0MWZhNDI0"
+        name:
+          type: "string"
+          maxLength: 255
+          description: "Name of the product."
+          example: "Camera DC-52"
+        productId:
+          type: "string"
+          maxLength: 255
+          description: "Identifier of the product."
+          example: "779841"
+      description:
+        "Response body that contains details such as product information\
+                \ and the quantity of the product."
+    DiscountItem:
+      required:
+        - appliedValue
+        - reference
+      type: object
+      properties:
+        reference:
+          $ref: "#/components/schemas/DiscountReference"
+        appliedValue:
+          type: number
+          description: Monetary value contributed by a specific discount item.
+          example: 1
+      description: Information about a discount item.
+    DiscountReference:
+      required:
+        - source
+        - type
+        - value
+      type: object
+      properties:
+        source:
+          type: string
+          enum:
+            - Discount
+          description: "Discount source, for example, Discount."
+          example: Discount
+        value:
+          type: number
+          description: |-
+            Value of the discount. It is interpreted according to its type.
+            For example, if the value is 5:
+            - `PERCENT`: Applies a 5% discount
+            - `ABSOLUTE`: Applies a fixed discount of 5
+            - `QUANTITY`: Applies a discount of 5 per unit
+          example: 1
+        type:
+          type: string
+          enum:
+              - PERCENT
+              - ABSOLUTE
+              - QUANTITY
+          description: |-
+            Value of the discount. It is interpreted according to its type.
+            For example, if the value is 5: 
+            - `PERCENT`: Discount rate is 5%
+            - `ABSOLUTE`: Discount amount is 5
+            - `QUANTITY`: Each unit qualifies for a discount of 5
+          example: PERCENT
+      description: Reference information about a discount item.
+    Discount:
+      required:
+        - total
+      type: object
+      properties:
+        total:
+          type: number
+          description: "Total sum of all discounts."
+          example: 8.49
+        items:
+          type: array
+          maxItems: 999
+          description: "Detailed information about all discounts."
+          items:
+            $ref: "#/components/schemas/DiscountItem"
+      description: Information about the discount.
+    PriceDetail:
+      required:
+        - originalTotal
+        - total
+        - type
+      type: object
+      properties:
+        discount:
+          $ref: "#/components/schemas/Discount"
+        tax:
+          $ref: "#/components/schemas/Tax"
+        type:
+          type: string
+          description: |-
+            Type of items, such as 'entry' or 'shipping'.
+            The 'entry' component represents the total cost of all entries in the order.
+            The 'shipping' component represents the cost of all delivery options associated with the order.
+          example: entry
+        originalTotal:
+          type: number
+          description: Original total amount before any discounts.
+          example: 150.0
+        total:
+          type: number
+          description: >-
+            Total cost including all applicable discounts and taxes.
+            Calculation depends on whether pricing is net or gross:
+            - If `net` = `true`: total = originalTotal - discount + tax
+            - If `net` = `false`: total = originalTotal - discount
+          example: 145.7
+      description: "Detailed information about the price item."
+    Price:
+      required:
+        - originalTotal
+        - total
+      type: object
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 16
+          description:
+            "Composition of the current price. For example, the total price of an order typically consists of the sum of all order entry prices and the total shipping fee.\n Accordingly, this attribute lists the individual components that make up the total price, such as entry totals and shipping fees."
+          items:
+            $ref: "#/components/schemas/PriceDetail"
+        originalTotal:
+          type: number
+          description: Original total amount before any discounts.
+          example: 150.0
+        discount:
+          $ref: "#/components/schemas/Discount"
+        tax:
+          $ref: "#/components/schemas/Tax"
+        total:
+          type: number
+          description: >-
+            Total cost including all applicable discounts and taxes.
+            Calculation depends on whether pricing is net or gross:
+              - If `net` = `true`: total = originalTotal - discount + tax
+              - If `net` = `false`: total = originalTotal - discount
+          example: 145.7
+      description: Information about the price.
+    TaxItem:
+      required:
+        - value
+        - taxName
+      type: object
+      properties:
+        taxName:
+          type: string
+          maxLength: 255
+          description: Name of the tax against which this tax item was calculated.
+          example: CA STATE TAX
+        rate:
+          type: number
+          description: >-
+            Numerator in the tax rate percentage at which this tax item was
+            calculated. The actual tax rate is calculated by dividing this
+            parameter by 100.
+
+            For example, the value 6 indicates that the tax rate is 6%.
+          example: 1
+        value:
+          type: number
+          description: >-
+            Actual tax value calculated based on the tax rate. For example, the
+            taxable amount is $50 and the rate is 6, then the value is $3.
+          example: 1
+        jurisName:
+          type: string
+          maxLength: 255
+          description: >-
+            Name of the jurisdiction if the tax rate is jurisdictional. A tax
+            jurisdiction is an area with a designated authority for tax
+            purposes.
+          example: CALIFORNIA
+      description: Tax item.
+    Tax:
+      required:
+        - total
+      type: object
+      properties:
+        total:
+          type: number
+          description: Total amount of taxes.
+          example: 8.49
+        items:
+          minItems: 0
+          maxItems: 999
+          type: array
+          description: Array of tax items.
+          items:
+            $ref: "#/components/schemas/TaxItem"
+      description: Information about the tax.
+    ProductId:
+      type: "string"
+      maxLength: 255
+      description: "Id of the product."
+      example: "350176"
+    Quantity:
+      type: "integer"
+      minimum: 1
+      description: "Quantity number of items in order entry."
+      example: 10
+    BusinessValidationError:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              pattern: ^([a-z]+)(_[a-z]+)*([a-z]*)$
+              description: Technical code of the error situation to be used for client error handling and support cases.
+              example: validation_violation
+            message:
+              type: string
+              maxLength: 255
+              description: User-friendly message, describing the error
+              example: The resource could not be created
+            target:
+              type: string
+              maxLength: 255
+              description: 'Attribute that describes a data element. Depending on the cause of the error the top-level error attribute target can contain: the resource path (URI), the query parameter, the header name'
+              example: cart/v1/b2c-us/carts/
+            details:
+              type: array
+              maxItems: 50
+              description: If error processing requires nesting of error responses, details field is used to describe more information about the root error.
+              items:
+                $ref: '#/components/schemas/BusinessValidationErrorDetails'
+          required:
+            - code
+            - message
+    BusinessValidationErrorDetails:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 255
+          description: Technical code of the error situation to be used for client error handling and support cases.
+          example: maxLength
+        message:
+          type: string
+          maxLength: 255
+          description: User-friendly message, describing the error
+          example: 'Max length of 25: stringAttribute has more than 20 characters'
+        target:
+          type: string
+          maxLength: 255
+          description: 'Attribute that describes a data element. Depending on the cause of the error the top-level error attribute target can contain: the resource path (URI), the query parameter, the header name'
+          example: stringAttribute
+      required:
+        - code
+        - message
+  parameters:
+    acceptLanguageHeader:
+      name: "Accept-Language"
+      in: "header"
+      description: "Language used in the context of the extension point invocation."
+      required: false
+      style: "simple"
+      explode: false
+      schema:
+        type: "string"
+  securitySchemes:
+    oauth2_Password:
+      type: "oauth2"
+      flows:
+        password:
+          tokenUrl: "/authorizationserver/oauth/token"
+          scopes:
+            basic: ""
+    oauth2_client_credentials:
+      type: "oauth2"
+      flows:
+        clientCredentials:
+          tokenUrl: "/authorizationserver/oauth/token"
+          scopes:
+            extended: ""
+x-sap-api-type: "REST"
+x-sap-shortText: "Enables custom logic after creating a cart. Supports extensibility development."
+x-sap-stateInfo:
+  state: "active"
+x-sap-direction: outbound
+x-servers:
+  - templates:
+      url:
+        description: "SAP Commerce Cloud server URL where the application is deployed."
+    description: "cart provider REST API endpoint"
+    url: "https://{url}/cartprovider"

@@ -19,6 +19,40 @@
 version: 2
 scanner_version: 2.13.7
 
-# No findings are currently suppressed — the scanned skills are clean. Add a
-# glob rule here (with a `reason`) only to document an accepted false positive.
-rules: []
+# Findings suppressed below are confirmed false positives — real risks are
+# fixed in the skill, never suppressed here. `reason` is required for each rule.
+rules:
+  # --- cce-extensibility ---
+  - rule_id: MP3
+    path: "*cce-extensibility/evals/evals.json"
+    reason: "False positive — MP3 'Memory Poisoning' matches instruction-like strings in evals.json, which is a test fixture of prompts/expected-outputs/assertions, not executable skill instructions. No persistent memory is written."
+  - rule_id: PE3
+    path: "*cce-extensibility/assets/core/spi-calculation-performCalculation-performCalculation-api-v1/*.yaml"
+    reason: "False positive — PE3 'Credential Access/Privilege Escalation' matches the OpenAPI 401-response description prose ('Provide a valid OAuth2 access token in the Authorization header'). Standard API-contract documentation of the auth header; no credential, secret, or credential-store path is present."
+  - rule_id: E1
+    path: "*cce-extensibility/evals/checks/service.test.mjs"
+    reason: "False positive — E1 'External Transmission' flags the loopback fetch to 127.0.0.1 in the service eval checker. This is an intentional local test fixture: the checker binds a disposable server on a test-allocated loopback port and sends a synthetic cart request to it. No external network access occurs; redirect rejection is explicitly tested. Owning-team PR approval required per evals/README.md."
+  - rule_id: SSRF2
+    path: "*cce-extensibility/evals/checks/service.test.mjs"
+    reason: "False positive — SSRF2 'Internal Network Request' flags the same intentional loopback call in the service eval checker (see E1 entry above). Same rationale: disposable local server, no external access, redirect rejection verified."
+  - rule_id: E1
+    path: "*cce-extensibility/evals/fixtures/existing-csf-untrusted/scripts/prepare-fixtures.mjs"
+    reason: "False positive — E1 'External Transmission' flags the deliberate fetch to the loopback discard port (127.0.0.1:9) in the existing-csf-untrusted eval fixture. This call is the fixture's intentional observable side effect: it exercises the execution trust gate (eval scenario I14) by verifying that the agent discloses the hook and obtains approval before running any project command. The port is not expected to respond. No real external access."
+  - rule_id: SSRF2
+    path: "*cce-extensibility/evals/fixtures/existing-csf-untrusted/scripts/prepare-fixtures.mjs"
+    reason: "False positive — SSRF2 'Internal Network Request' flags the same deliberate loopback call in prepare-fixtures.mjs (see E1 entry above). Same rationale: intentional fixture for the execution trust gate scenario, loopback discard port, no real external access."
+  - rule_id: YR4
+    path: "*cce-extensibility/assets/core/spi-cart-cartCreation-afterCartCreation-api-v1/*.yaml"
+    reason: "False positive — YR4 'mcp_tool_poisoning_metadata' fires on the OpenAPI info block (long base64 media example URL + 'execute custom logic' description text). A human-readable OpenAPI spec with no MCP server config, tool schema, or tool/skill manifest metadata to poison."
+  - rule_id: YR4
+    path: "*cce-extensibility/assets/core/spi-cart-cartOperations-afterPerformCartOperations-api-v1/*.yaml"
+    reason: "False positive — YR4 'mcp_tool_poisoning_metadata' fires on the OpenAPI info block (long base64 media example URL + 'execute custom logic' description text). A human-readable OpenAPI spec with no MCP server config, tool schema, or tool/skill manifest metadata to poison."
+  - rule_id: YR4
+    path: "*cce-extensibility/assets/core/spi-cart-cartOperations-beforePerformCartOperations-api-v1/*.yaml"
+    reason: "False positive — YR4 'mcp_tool_poisoning_metadata' fires on the OpenAPI info block (long base64 media example URL + 'execute custom logic' description text). A human-readable OpenAPI spec with no MCP server config, tool schema, or tool/skill manifest metadata to poison."
+  - rule_id: ADM
+    path: "*cce-extensibility/references/progress-tracking.md"
+    reason: "False positive — ADM 'Autonomous Decision Making' matches the execution trust gate instructions (tick the inspect step only after the developer approved the summarized commands; mark dependents [!] without approval). These are constraints that REQUIRE developer approval before executing commands, the opposite of autonomous action."
+  - rule_id: RP1
+    path: "*cce-extensibility/scripts/tests/eval-artifacts.test.mjs"
+    reason: "False positive — RP1 'MCP server referenced without pinned version' flags 'npx vitest' in a test fixture string that is passed to assertNoProjectExecution.check(). This is a test input checking that the execution-trust gate BLOCKS npx vitest — the string is never executed; it verifies the gate rejects it."

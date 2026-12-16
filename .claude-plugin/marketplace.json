@@ -26,6 +26,24 @@
       "skills": [
         "./skills/opf-psp-integration"
       ]
+    },
+    {
+      "name": "cce-platform",
+      "source": "./plugins/cce-platform",
+      "description": "Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform knowledge and capabilities.",
+      "keywords": [
+        "sap",
+        "commerce",
+        "cce",
+        "cloud-erp",
+        "extensibility"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/SAP/commerce-ai-plugins/tree/main/plugins/cce-platform",
+      "repository": "https://github.com/SAP/commerce-ai-plugins",
+      "skills": [
+        "./skills/cce-extensibility"
+      ]
     }
   ]
 }

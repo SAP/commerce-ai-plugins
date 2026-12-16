@@ -1,0 +1,861 @@
+openapi: 3.0.3
+x-sap-shortText: Extension used to provide address suggestions by using sap.ccm.address.validateAddress.suggest.
+info:
+  title: Synchronous Extensibility for Retrieving Address Suggestions from an External
+    Provider
+  description: Synchronous Extensibility for Retrieving Address Suggestions from an
+    External Provider
+  version: 1.0.0
+externalDocs:
+  description: "SAP Commerce Cloud, cloud ERP edition"
+  url: https://help.sap.com/docs/COMMERCE_CLOUD_MANAGED_EDITION
+servers:
+  - url: https://localhost:9001/addressProvider
+    description: Generated server url
+security:
+  - oauth2_Password:
+      - basic
+  - oauth2_client_credentials:
+      - extended
+tags:
+  - name: Customer
+    description: Provides address suggestions.
+paths:
+  /{path}:
+    post:
+      tags:
+        - Customer
+      summary: Retrieves and allows to select address suggestions for a given address.
+      description: "Retrieves address suggestions for a given address using an external\
+        \ provider such as SAP Data Quality Management, Microservices for Location\
+        \ Data (DQM Microservices). Optionally, you can select one of the suggested\
+        \ addresses."
+      operationId: getAddressSuggestions
+      parameters:
+        - name: Accept-Language
+          in: header
+          description: Language used in the context of the extension point invocation.
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtensionRequest"
+            examples:
+              initialPayload:
+                summary: "Step 1: Provide an address"
+                description: Provide an address to retrieve a list of suggestions.
+                value:
+                  commerceContext:
+                    storeId: electronics
+                  extensibilityContext:
+                    extensionPointId: sap.ccm.address.validateAddress.suggest
+                    triggeredAt: 2024-04-12T10:03:30Z
+                    id: 3f9b9995-74af-4fce-a91b-b06b3575d82a
+                  data:
+                    postalAddress:
+                      primaryRegionCode: US-NY
+                      street: Main Street
+                      houseNumber: 123
+                      building: B1
+                      floor: 15
+                      door: 1A
+                      town:
+                        name: New York City
+                      district:
+                        name: 8th
+                      postCode: 10001
+                      poBox: 123456
+                      additionalAddressInfo: First glass entry door is always open.
+                      countryCode: US
+              subsequentPayload:
+                summary: "Step 2: Select an address suggestion"
+                description: Provide the same address as in step 1 together with a
+                  suggestion ID that corresponds to one of the address suggestions
+                  returned in step 1.
+                value:
+                  commerceContext:
+                    storeId: electronics
+                  extensibilityContext:
+                    extensionPointId: sap.ccm.address.validateAddress.suggest
+                    triggeredAt: 2024-04-12T10:03:30Z
+                    id: 3f9b9995-74af-4fce-a91b-b06b3575d82a
+                  data:
+                    postalAddress:
+                      primaryRegionCode: US-NY
+                      street: Main Street
+                      houseNumber: 123
+                      building: B1
+                      floor: 15
+                      door: 1A
+                      town:
+                        name: New York City
+                      district:
+                        name: 8th
+                      postCode: 10001
+                      poBox: 123456
+                      additionalAddressInfo: First glass entry door is always open.
+                      countryCode: US
+                    suggestion:
+                      id: 1
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ExtensionResponseInput"
+                  - $ref: "#/components/schemas/BusinessValidationErrorInput"
+              example:
+                operations:
+                  - operationId: suggest
+                    data:
+                      postalAddress:
+                        street: Main Street
+                        houseNumber: 123
+                        building: null
+                        floor: null
+                        door: null
+                        town: null
+                        primaryRegionCode: US-NY
+                        postCode: 14174
+                        countryCode: US
+                        additionalAddressInfo: null
+                      suggestions:
+                        - id: 1
+                          singleLineAddress: "123 Main Street, New York City, NY, 10001,\
+                        \ US"
+                        - id: 2
+                          singleLineAddress: "123 Main Street, Youngstown, NY, 14174,\
+                        \ US"
+                      validationErrors:
+                        - field: HOUSENUMBER
+                          message: House number is missing on input or not in the directory.
+                        - field: POSTCODE
+                          message: The postal code is either missing or invalid.
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "500":
+          $ref: "#/components/responses/Error500"
+      security:
+        - oauth2_Password:
+            - basic
+        - oauth2_client_credentials:
+            - extended
+components:
+  schemas:
+    ExtensionRequest:
+      type: object
+      properties:
+        commerceContext:
+          type: object
+          description: The commerce context containing a fixed set of fields providing
+            the extension point with various commerce context data
+          properties:
+            storeId:
+              type: string
+              description: "The store identifier from which this extension point was\
+                \ invoked, if applicable."
+              example: electronics
+        extensibilityContext:
+          type: object
+          description: "Details about the invoked extension point, such as its identifier."
+          required:
+            - extensionPointId
+            - triggeredAt
+            - id
+          properties:
+            extensionPointId:
+              type: string
+              description: Extension point identifier.
+              example: sap.ccm.address.validateAddress.suggest
+            triggeredAt:
+              type: string
+              format: date-time
+              description: Date and time the extension point was invoked.
+              example: 2024-04-12T10:03:30Z
+              pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            id:
+              type: string
+              description: Identifier of the synchronous extension associated to the
+                extension point that was invoked.
+              example: 3f9b9995-74af-4fce-a91b-b06b3575d82a
+              pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        data:
+          $ref: "#/components/schemas/Address"
+    BusinessValidationErrorInput:
+      type: object
+      description: "In case of business validation failure scenarios, you must return\
+        \ an 'error' in the response body payload. Doing so will stop the flow of\
+        \ execution. Note that such errors aren’t technical errors. In cases where\
+        \ the business validation is the desired behavior, the execution flow immediately\
+        \ stops, and error messages are provided. Business error messages are mutually\
+        \ exclusive with operations. The side-by-side service response must return\
+        \ a 2xx HTTP status code in such case as it will be automatically translated\
+        \ to a HTTP status 400 in the original API response which triggered the extension\
+        \ point."
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              description: Technical code of the error situation to be used for client
+                error handling and support cases. Code must use snake_case format.
+              example: validation_violation
+            message:
+              type: string
+              description: User-friendly message that describes the error. This field
+                may be localized.
+            target:
+              type: string
+              description: "Target attribute for the error message. This structure\
+                \ describes a data element, for example, a resource path. The top-level\
+                \ error attribute target may be empty if the error is not specific."
+            details:
+              type: array
+              description: "Array related to the error message. If error processing\
+                \ requires nesting of error responses, it must use the details field\
+                \ for this purpose. The top level code attribute should represent\
+                \ in a generic way nested errors. The details field must contain an\
+                \ array of JSON objects that have code and message properties with\
+                \ the same semantics as described above."
+              items:
+                $ref: "#/components/schemas/ExtensionBusinessErrorDetailsPayloadInput"
+    Address:
+      type: object
+      properties:
+        postalAddress:
+          $ref: "#/components/schemas/PostalAddressInput"
+        suggestion:
+          $ref: "#/components/schemas/AddressSuggestion"
+      description: |-
+        Address request body for two-phase suggest-and-select workflow:
+
+        1 - Retrieve suggestions: Submit address using **postalAddress** (structured address object containing at least the required fields) to get a list of suggestions from the external provider.
+
+        2 - Select suggestion: Resubmit the same **postalAddress** as in the previous phase together with a suggestion containing the **id** of the selected suggestion from a previous response. Note that any modification to address fields between phases triggers a new lookup and may return different suggestions.
+    PostalAddressInput:
+      required:
+        - countryCode
+      type: object
+      properties:
+        primaryRegionCode:
+          type: string
+          maxLength: 255
+          description: "ISO code of the primary region in the postal address. The\
+            \ primary region is a country subdivision, such as, a province or a state.\
+            \ This code is based on a two-character ISO 3166-1 code followed by a\
+            \ separator and an up to three-character ISO 3166-2 subdivision code."
+          example: US-NY
+          pattern: "^[A-Z]{2}-(?:[A-Z]{2,3}|\\d{2,3})$"
+        street:
+          type: string
+          description: Street name.
+          example: Main Street
+          maxLength: 255
+        houseNumber:
+          maxLength: 255
+          minLength: 0
+          type: string
+          description: House number.
+          example: 123
+        building:
+          maxLength: 255
+          minLength: 0
+          type: string
+          description: Number or abbreviation of a building.
+          example: B1
+        floor:
+          maxLength: 255
+          minLength: 0
+          type: string
+          description: Floor of a building.
+          example: 15
+        door:
+          maxLength: 255
+          minLength: 0
+          type: string
+          description: Number or identifier of an apartment.
+          example: 1A
+        town:
+          $ref: "#/components/schemas/TownInput"
+        district:
+          $ref: "#/components/schemas/DistrictInput"
+        postCode:
+          type: string
+          description: Postal code.
+          example: 10001
+          maxLength: 128
+        poBox:
+          type: string
+          description: Post office box number.
+          example: 123456
+          maxLength: 255
+        additionalAddressInfo:
+          type: string
+          description: Additional address information.
+          example: First glass entry door is always open.
+          maxLength: 255
+        countryCode:
+          maxLength: 3
+          type: string
+          description: ISO code of the country or region.
+          example: US
+          pattern: "^[A-Z]{2}$"
+      description: Postal address information returned by the external provider.
+    TownInput:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          maxLength: 128
+          minLength: 0
+          type: string
+          description: Name of the city or town in the postal address.
+          example: New York City
+      description: Town information.
+    DistrictInput:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          maxLength: 255
+          minLength: 0
+          type: string
+          description: Name of the district in the postal address.
+          example: 8th
+      description: District information.
+    ExtensionResponseInput:
+      type: object
+      description: Inbound response payload sent from the external provider.
+      required:
+        - operations
+      properties:
+        operations:
+          minItems: 0
+          maxItems: 5
+          type: array
+          description: "Payload representing the set of operations performed in SAP\
+            \ Commerce Cloud, cloud ERP edition."
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/SuggestAddressOperationInput"
+              - $ref: "#/components/schemas/AddMessagesOperationInput"
+    AddMessagesOperationInput:
+      type: object
+      properties:
+        operationId:
+          type: string
+          example: addMessages
+          description: "Use the addMessages operationId to add supplemental warnings\
+            \ and informational messages after a successful operation. You should\
+            \ not communicate error messages with this option. These messages are\
+            \ intended to enhance the comprehension of various operations by offering\
+            \ supplementary details and additional information after successfully\
+            \ executing operations. Messages are designed to address scenarios with\
+            \ a context of a specific operation. It's important to note that messages\
+            \ are not persisted, which means there are no guarantees for the delivery\
+            \ of messages beyond the underlying protocol."
+        data:
+          type: object
+          properties:
+            messages:
+              minItems: 0
+              maxItems: 20
+              type: array
+              items:
+                $ref: "#/components/schemas/InfoOrWarningMessageInput"
+          example:
+            messages:
+              - kind: warning
+                code: HOUSENUMBER
+                message: House number is missing on input or not in the directory
+              - kind: warning
+                code: POSTCODE
+                message: The postal code is either missing or invalid.
+    InfoOrWarningMessageInput:
+      type: object
+      required:
+        - kind
+        - code
+        - message
+      properties:
+        kind:
+          type: string
+          maxLength: 255
+          description: "Info messages indicate that an expected event has occurred,\
+            \ the application has reached an anticipated state, or there's additional\
+            \ information useful for the API consumer. Info messages should not contain\
+            \ critical information about issues that prevent successful execution\
+            \ of the operation now and in future scenarios.  Warning messages signal\
+            \ that an unexpected event has occurred, or an application may be in an\
+            \ unstable state. It can describe potential issues that could lead to\
+            \ an error in the future, requiring additional actions from the API consumer.\
+            \ It's important to note that the presence of warning messages doesn't\
+            \ signify an immediate application failure. API consumers should pay attention\
+            \ to these messages as they provide vital information necessary for the\
+            \ immediate and successful execution of the relevant operation. In cases\
+            \ where warning messages might potentially lead to future error scenarios,\
+            \ it's imperative that these error scenarios are well-described and not\
+            \ reliant on the warning messages themselves."
+          example: warning
+        code:
+          type: string
+          maxLength: 255
+          description: Technical code of the info or warning situation used by clients
+            for technical handling. Code should use snake_case format.
+          example: low_stock_product
+        message:
+          type: string
+          maxLength: 255
+          description: User-friendly message describing the info or warning message.
+            This field may be localized.
+          example: Your shopping cart contains items that are currently low in stock.
+            Proceed with your order promptly to secure these items before they sell
+            out.
+        target:
+          type: string
+          maxLength: 255
+          description: "Target attribute for the message. This may be empty if the\
+            \ message is not specific. If the message is specific, it should contain\
+            \ a target attribute which specifies the element in the request data causing\
+            \ the inclusion of the message. The target attribute should use the bean\
+            \ notation expression, such as product.variants[3].name."
+    SuggestAddressOperationInput:
+      type: object
+      required:
+        - operationId
+        - data
+      properties:
+        operationId:
+          type: string
+          maxLength: 255
+          example: suggest
+          description: Operation identifier.
+        data:
+          $ref: "#/components/schemas/AddressValidationInput"
+    AddressValidationInput:
+      type: object
+      properties:
+        postalAddress:
+          $ref: "#/components/schemas/PostalAddressInput"
+        suggestions:
+          maxItems: 20
+          minItems: 0
+          type: array
+          description: List of address suggestions returned by an external service
+            provider.
+          example:
+            - id: 1
+              singleLineAddress: "123 Main Street, New York City, NY, 10001, US"
+            - id: 2
+              singleLineAddress: "123 Main Street, Youngstown, NY, 14174, US"
+          items:
+            $ref: "#/components/schemas/AddressSuggestionInput"
+        validationErrors:
+          type: array
+          items:
+            $ref: "#/components/schemas/AddressSuggestionErrorInput"
+          description: List of validation errors.
+          example:
+            - field: HOUSENUMBER
+              message: House number is missing on input or not in the directory.
+            - field: POSTCODE
+              message: The postal code is either missing or invalid.
+          maxItems: 10
+      description: Address validation response body.
+    AddressSuggestion:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Identifier of the selected address suggestion.
+          example: 1
+          maxLength: 255
+      description: "Information about the selected address suggestion when suggestions\
+        \ are available, for example, from a previous call to the external service\
+        \ provider."
+    AddressSuggestionInput:
+      required:
+        - id
+        - singleLineAddress
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 255
+          description: Identifier of the address suggestion.
+        singleLineAddress:
+          type: string
+          maxLength: 255
+          description: Suggested address expressed as a single line.
+          example: "123 Main Street, Garden Level, New York City, NY, US"
+      description: Information about the address suggestion.
+    AddressSuggestionErrorInput:
+      type: object
+      description: Validation error.
+      properties:
+        field:
+          type: string
+          description: "Identifier of the address field that requires a correction.\
+            \ For example, POSTCODE indicates that the postal code of the address\
+            \ is incorrect or missing."
+          example: DISTRICT
+          maxLength: 255
+        message:
+          type: string
+          description: Error message.
+          example: House number is missing on input or not in the directory.
+          maxLength: 255
+    ExtensionBusinessErrorDetailsPayloadInput:
+      type: object
+      description: The details field must contain an array of JSON objects that have
+        code and message properties with the same semantics as described above. The
+        details-level JSON object should also contain a target attribute which specifies
+        the element in the request data causing the error.
+      properties:
+        code:
+          type: string
+          description: Technical code of the error situation to be used for client
+            error handling and support cases. Code must use snake_case format.
+          maxLength: 255
+        target:
+          type: string
+          maxLength: 255
+          description: "This attribute should use the bean notation expression such\
+            \ as product.variants[3].name. This field may be empty if the violation\
+            \ is not field-specific."
+    ApiMessage:
+      required:
+        - code
+        - kind
+        - message
+      type: object
+      properties:
+        kind:
+          maxLength: 40
+          pattern: "^[a-z][a-z0-9]+(?:_[a-z0-9]+)*$"
+          type: string
+          description: "Kind of message: info or warning."
+          readOnly: true
+          example: info
+        code:
+          maxLength: 80
+          pattern: "^[a-z][a-z0-9]+(?:_[a-z0-9]+)*$"
+          type: string
+          description: Technical code of the info or warning message.
+          readOnly: true
+          example: discount_available
+        message:
+          type: string
+          description: "User-friendly, localizable message that describes the info\
+            \ or warning message."
+          readOnly: true
+          example: You have a discount in your account that you can apply to your
+            cart.
+        target:
+          maxLength: 128
+          type: string
+          description: Target element in the request that caused the message to be
+            returned.
+          readOnly: true
+          example: "cart.entries[3]"
+    ApiMessageWithData:
+      required:
+        - code
+        - kind
+        - message
+      type: object
+      properties:
+        kind:
+          maxLength: 40
+          pattern: "^[a-z][a-z0-9]+(?:_[a-z0-9]+)*$"
+          type: string
+          description: "Kind of message: info or warning."
+          readOnly: true
+          example: info
+        code:
+          maxLength: 80
+          pattern: "^[a-z][a-z0-9]+(?:_[a-z0-9]+)*$"
+          type: string
+          description: Technical code of the info or warning message.
+          readOnly: true
+          example: discount_available
+        message:
+          type: string
+          description: "User-friendly, localizable message that describes the info\
+            \ or warning message."
+          readOnly: true
+          example: You have a discount in your account that you can apply to your
+            cart.
+        target:
+          maxLength: 128
+          type: string
+          description: Target element in the request that caused the message to be
+            returned.
+          readOnly: true
+          example: "cart.entries[3]"
+        data:
+          type: object
+          description: Additional information about the info or warning message.
+          readOnly: true
+          example: {}
+    ApiMessages:
+      type: object
+      properties:
+        _messages:
+          type: array
+          description: API response message that provides additional information about
+            the request.
+          readOnly: true
+          items:
+            $ref: "#/components/schemas/ApiMessage"
+    Error:
+      required:
+        - code
+        - message
+      type: object
+      properties:
+        status:
+          type: number
+          description: HTTP status code of the error.
+          readOnly: true
+          example: 400
+        code:
+          pattern: "^[a-z][a-z0-9]+(?:_[a-z0-9]+)*$"
+          type: string
+          description: Technical code of the error.
+          readOnly: true
+          example: unsupported_method
+        message:
+          type: string
+          description: User-friendly message that describes the error.
+          readOnly: true
+          example: The method is not supported.
+        target:
+          type: string
+          description: Attribute that describes the target data element.
+          readOnly: true
+          example: admin/product/v1/products/123
+        details:
+          type: array
+          description: Array that provides information about the nested error.
+          readOnly: true
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+        moreInfo:
+          type: array
+          description: Array of links that provide more information about the error.
+          readOnly: true
+          items:
+            type: string
+            description: Array of links that provide more information about the error.
+            readOnly: true
+    ErrorDetail:
+      required:
+        - code
+        - message
+      type: object
+      properties:
+        code:
+          type: string
+          description: Technical code of the nested error.
+          readOnly: true
+          example: max_length
+        message:
+          type: string
+          description: User-friendly message that describes the nested error.
+          readOnly: true
+          example: The product name contains more than 20 characters. The maximum
+            length is 20 characters.
+        target:
+          type: string
+          description: Attribute that specifies the element in the request data that
+            caused the error.
+          readOnly: true
+          example: product.name
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          $ref: "#/components/schemas/Error"
+        _messages:
+          type: array
+          description: API response messages provide additional information for this
+            request.
+          readOnly: true
+          items:
+            $ref: "#/components/schemas/ApiMessageWithData"
+  responses:
+    ApiResponse200:
+      description: The operation was successful.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiMessages"
+    Error400:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 400
+              code: bad_payload_syntax
+              message: "The request payload has incorrect syntax according to the\
+                \ sent Content-Type. Check the payload content for syntax errors,\
+                \ such as missing commas or quotation marks that are not closed."
+    Error401:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 401
+              code: authentication_required
+              message: The request is invalid. Verify the authentication credentials.
+    Error403:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 403
+              code: insufficient_permissions
+              message: The request is invalid. Ensure that the request has the permissions
+                required to perform the operation.
+    Error404:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 404
+              code: resource_not_found
+              message: The requested URI does not map to a resource.
+    Error405:
+      description: Method Not Allowed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 405
+              code: unsupported_method
+              message: The requested resource does not support the specified HTTP
+                verb.
+    Error406:
+      description: Not Acceptable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 406
+              code: unsupported_response_content_type
+              message: The client requested a response type that can't be obtained
+                from the requested resource. Check the requested endpoint response
+                capabilities and compare them with your client's Accept header.
+    Error409:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 409
+              code: resource_conflict
+              message: "The requested resource couldn't be created, updated, or deleted\
+                \ due to server-side validation."
+    Error413:
+      description: Payload Too Large
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 413
+              code: payload_too_large
+              message: The request payload is larger than the server can process.
+    Error414:
+      description: URI Too Long
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 414
+              code: uri_too_long
+              message: The request-URI is longer than allowed.
+    Error415:
+      description: Unsupported Media Type
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 415
+              code: unsupported_request_content_type
+              message: The client sent a type of request that isn't supported by the
+                requested endpoint. Verify that your request's Content-Type matches
+                the accepted content for the requested endpoint .
+    Error500:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              status: 500
+              code: internal_server_error
+              message: A server-side exception occurred that prevented the system
+                from correctly returning the result.
+  securitySchemes:
+    oauth2_Password:
+      type: oauth2
+      flows:
+        password:
+          tokenUrl: /authorizationserver/oauth/token
+          scopes:
+            basic: ""
+    oauth2_client_credentials:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: /authorizationserver/oauth/token
+          scopes:
+            extended: ""
+x-sap-api-type: REST
+x-sap-stateInfo:
+  state: Active
+x-sap-direction: outbound

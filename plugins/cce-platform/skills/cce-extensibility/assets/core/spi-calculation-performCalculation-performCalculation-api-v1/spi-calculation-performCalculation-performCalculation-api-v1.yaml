@@ -1,0 +1,1306 @@
+openapi: 3.0.3
+info:
+  title: Extensibility External Calculation
+  description: |
+    Supports integration to an external calculation service provider. The external service receives order-like data that approximates an order's structure without existing as an order in SAP Commerce Cloud, cloud ERP edition, processes it, and returns calculated prices, taxes, discounts, and other financial details.
+    Supports extensibility development.
+  version: 1.0.0
+externalDocs:
+  description: 'SAP Commerce Cloud, Cloud ERP Edition'
+  url: https://help.sap.com/docs/CC_CEE
+servers:
+  - url: 'http://{commerce-api-server}/{path}'
+    variables:
+      commerce-api-server:
+        description: SAP Commerce Cloud server URL where the application is deployed.
+        default: ''
+      path:
+        description: Base path of the SPI.
+        default: ''
+paths:
+  /calculate:
+    post:
+      tags:
+        - Calculations
+      summary: Submits a calculation request to an external calculation service.
+      description: |
+         Provides order-like data to the external calculation service for processing. 
+         The external service evaluates entries, applies discounts, calculates taxes, and returns detailed pricing information. 
+         It is invoked each time a calculation is initiated, for example, when a product is added to a cart, provided that this service provider integration (SPI) is active and is associated with a registered service provider.
+  
+         When active, internal calculation mechanisms in SAP Commerce Cloud, cloud ERP edition are bypassed, and all calculation logic is delegated exclusively to the external engine.
+
+         Note: Invoking this endpoint overrides sap.ccm.tax.simulateTax.simulateTax.
+      operationId: calculate
+      parameters:
+        - name: Accept-Language
+          in: header
+          description: Language used in the context of the extension point invocation.
+          schema:
+            minLength: 2
+            maxLength: 100
+            type: string
+          example: 'da, en-gb;q=0.8, en;q=0.7'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Extension'
+            example:
+              data:
+                currency:
+                  code: "USD"
+                  sapCode: "USD"
+                net: false
+                locale: "en-US"
+                pricingAt: "2024-06-04T00:00:00Z"
+                customer:
+                  id: "550e8400-e29b-41d4-a716-446655440000"
+                  organizationId: "6326d0e0-20fa-1fd0-82da-c99c8da581f3"
+                salesArea:
+                  salesOrganization: "1000"
+                  distributionChannel: "10"
+                  division: "00"
+                salesPartners:
+                  - functionCode: "AG"
+                    customerNumber: "202500"
+                  - functionCode: "RE"
+                    customerNumber: "202500"
+                  - functionCode: "RG"
+                    customerNumber: "202500"
+                  - functionCode: "WE"
+                    customerNumber: "1000011"
+                entries:
+                  - id: "1f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41"
+                    productId: "PROD001"
+                    quantity: 2
+                    salesMeasureUnit:
+                      code: "PC"
+                      isoCode: "PCE"
+                  - id: "2f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41"
+                    productId: "PROD002"
+                    quantity: 1
+                    salesMeasureUnit:
+                      code: "PC"
+                      isoCode: "PCE"
+                shipments:
+                  - id: "6f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41"
+                    fulfillmentSiteId: "CCS"
+                    shippingConditionCode: "03"
+                    shipmentEntries:
+                      - id: "1f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41"
+                        quantity: 2
+                      - id: "2f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41"
+                        quantity: 1
+                addresses:
+                  - type: "shipTo"
+                    organizationName:
+                      orgNameLine1: "SAP Inc."
+                      orgNameLine2: "Canada Labs."
+                      orgNameLine3: "IT Department."
+                    postalAddress:
+                      country:
+                        code: "US"
+                      primaryRegion:
+                        code: "US-DC"
+                        shortCode: "DC"
+                      district:
+                        name: "8th"
+                      town:
+                        name: "Washington"
+                      postCode: "100001"
+                      street: "Pennsylvania Avenue NW"
+                      houseNumber: "1600"
+                      building: "B1"
+                      floor: "15"
+                      door: "1A"
+                      poBox: "123456"
+              commerceContext:
+                storeId: "sampleStoreId"
+              extensibilityContext:
+                extensionPointId: "sap.ccm.calculation.performCalculation.performCalculation"
+                triggeredAt: "2024-03-16T15:00:00.000Z"
+                id: "67cd0f86-50af-461a-9c0e-12e04d52ebe0"
+        required: true
+      responses:
+        '200':
+          description: Calculation completed successfully. Returns the calculated prices, discounts, and taxes for the submitted entries.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ExtensionInput'
+                  - $ref: '#/components/schemas/BusinessValidationErrorInput'
+        '400':
+          description: The request could not be processed. Check that the request body is valid and that all required fields are present and correctly formatted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: The request could not be authenticated. Provide a valid OAuth2 access token in the Authorization header.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: The authenticated user does not have permission to perform this operation. Check that the correct OAuth2 scopes have been granted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: An unexpected error occurred on the server. Try the request again later. If the problem persists, contact SAP support.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - oauth2_authorization_code: []
+components:
+  schemas:
+    CommerceContext:
+      type: object
+      description: |
+        Commerce-specific context that provides the extension point with
+        contextual data about the commerce environment in which the SPI was
+        invoked, such as the originating store. This context complements the
+        request payload to help service providers tailor calculation logic.
+      required:
+        - storeId
+      properties:
+        storeId:
+          type: string
+          maxLength: 48
+          minLength: 2
+          description: |
+            Identifier of the store from which this extension point was
+            invoked. Service providers can use this to apply store-specific
+            calculation rules or configurations.
+          example: sampleStoreId
+      additionalProperties: true
+    ExtensibilityContext:
+      type: object
+      required:
+        - id
+        - triggeredAt
+        - extensionPointId
+      description: |
+        Metadata describing the invocation of the extension point, including
+        the identifier of the synchronous extension configuration, the invocation
+        timestamp, and the extension point identifier. This information helps
+        service providers correlate requests, audit invocations, and apply
+        context-aware calculation logic.
+      properties:
+        id:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: |
+            Unique identifier of the synchronous extension configuration
+            associated with the extension point being invoked. Used for
+            correlation and tracing purposes.
+          example: 123e4567-e89b-12d3-a456-426614174900
+        triggeredAt:
+          type: string
+          description: |
+            Timestamp (in UTC, ISO 8601 format) indicating when the extension
+            point was invoked.
+          format: date-time
+          example: '2024-04-12T10:03:30Z'
+        extensionPointId:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: |
+            Identifier of the synchronous extension point that invoked the request to the service provider.
+          example: sap.ccm.calculation.performCalculation.performCalculation
+      additionalProperties: true
+    ExtensionInput:
+      type: object
+      required:
+        - operations
+      description: |
+        Response payload returned by the calculation SPI. Contains the list of
+        operations to be executed (such as passing the calculation result back
+        to the commerce engine, or adding informational/warning messages), or
+        an error indicating that the request could not be processed.
+      properties:
+        operations:
+          maxItems: 5
+          minItems: 1
+          type: array
+          description: |
+            List of operations to be applied as a result of the SPI invocation.
+            - Operations are mutually exclusive
+            - Same operation cannot appear multiple times (limited to 1)
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/PassCalculationOperationInput'
+              - $ref: '#/components/schemas/AddMessagesOperationInput'
+            discriminator:
+              propertyName: operationId
+              mapping:
+                passCalculationResult: '#/components/schemas/PassCalculationOperationInput'
+                addMessages: '#/components/schemas/AddMessagesOperationInput'
+          additionalProperties: true
+    Extension:
+      type: object
+      required:
+        - data
+        - commerceContext
+        - extensibilityContext
+      description: |
+        Outbound request payload sent to the external service provider. It bundles order-like calculation input data with commerce and extensibility context, giving the service provider the information needed to compute prices, discounts, taxes.
+      properties:
+        data:
+          $ref: '#/components/schemas/Calculation'
+        commerceContext:
+          $ref: '#/components/schemas/CommerceContext'
+        extensibilityContext:
+          $ref: '#/components/schemas/ExtensibilityContext'
+      additionalProperties: true
+    Calculation:
+      type: object
+      description: Calculation request data containing customer details, line item entries, addresses, and shipments.
+      required:
+        - currency
+        - net
+        - locale
+        - entries
+        - salesArea
+      properties:
+        currency:
+          $ref: '#/components/schemas/CalculationCurrency'
+        net:
+          type: boolean
+          description: |
+            Indicates whether the price is net or gross. When true, the price excludes tax (net); when false, the price includes tax (gross).
+          example: false
+        locale:
+          type: string
+          minLength: 2
+          maxLength: 5
+          pattern: '^[a-z]{2}(-[A-Z]{2})?$'
+          description: Language tag in BCP 47 format for address localization (for example, 'en-US', 'zh-CN', 'de-DE').
+          example: "en-US"
+        pricingAt:
+          type: string
+          format: date-time
+          description: >
+            Date and time used to determine pricing in the calculation engine.
+            The pricing date is used to identify valid condition records, such as prices,
+            discounts, and surcharges, during the calculation process.
+            The value must be provided in UTC using the ISO 8601 format.
+            If not provided, the current date and time will be used.
+          example: "2024-03-16T00:00:00Z"
+        customer:
+          $ref: '#/components/schemas/CalculationCustomer'
+        salesArea:
+          $ref: '#/components/schemas/CalculationSalesArea'
+        salesPartners:
+          type: array
+          minItems: 0
+          maxItems: 4
+          description: >
+            List of sales partners defined in the external calculation provider, used to determine business partner roles such as sold-to, ship-to, bill-to, and payer. 
+            These partners are used in order processing, pricing, and logistics determination, such as when resolving shipping addresses.
+          items:
+            $ref: '#/components/schemas/CalculationSalesPartner'
+        entries:
+          type: array
+          maxItems: 60
+          minItems: 1
+          description: >
+            List of line item entries for calculation. Each entry represents a product with quantity and information for pricing calculation.
+            Maximum 60 entries allowed.
+          items:
+            $ref: '#/components/schemas/CalculationEntry'
+        addresses:
+          type: array
+          description: List of addresses required for the calculation, such as shipping and billing addresses.
+          minItems: 0
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/CalculationAddress'
+        shipments:
+          type: array
+          maxItems: 20
+          minItems: 0
+          description: >
+            List of shipments used to group related entries. Currently, only a single shipment is supported.
+          items:
+            $ref: '#/components/schemas/CalculationShipment'
+      additionalProperties: true
+    CalculationCurrency:
+      type: object
+      required:
+        - code
+      description: Target currency for the price calculation.
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 3
+          description: Three-letter currency code as defined by the ISO 4217 standard.
+          pattern: '^[A-Z]{3}$'
+          example: "USD"
+        sapCode:
+          type: string
+          minLength: 1
+          maxLength: 5
+          description: SAP-specific currency code as configured in SAP Commerce Cloud, cloud ERP edition.
+          example: "USD"
+      additionalProperties: true
+    CalculationCustomer:
+      type: object
+      required:
+        - id
+      description: Customer information used for calculation. The customer can be a registered customer (B2C customer) or an organizational buyer (B2B customer).
+      properties:
+        id:
+          type: string
+          maxLength: 100
+          minLength: 1
+          description: Unique identifier of the customer who initiates the calculation.
+          example: "7326d0e0-20fa-1fd0-82da-c99c8da581f3"
+        organizationId:
+          type: string
+          maxLength: 100
+          minLength: 1
+          description: Identifier of the organization associated with the customer when the customer is an organizational buyer (B2B customer).
+          example: "7326d0e0-20fa-1fd0-82da-c99c8da581f3"
+      additionalProperties: true
+    CalculationSalesArea:
+      type: object
+      required:
+        - salesOrganization
+        - distributionChannel
+        - division
+      description: |
+        Sales area that defines the commercial context used by the external provider for pricing, order processing, and 
+        reporting. A sales area is composed of a sales organization, a distribution channel, and a division.
+      properties:
+        salesOrganization:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Sales Organization identifier.
+          example: "1000"
+        distributionChannel:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Distribution Channel identifier.
+          example: "10"
+        division:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Division identifier.
+          example: "00"
+      additionalProperties: true
+    CalculationSalesPartner:
+      type: object
+      required:
+        - functionCode
+        - customerNumber
+      description: Sales partner information to identify business roles involved in the transaction.
+      properties:
+        functionCode:
+          type: string
+          maxLength: 10
+          minLength: 1
+          description: Partner function code identifying the business role in the external calculation provider. For example, AG = Sold-to Party, WE = Ship-to Party, RE = Bill-to Party, RG = Payer.
+          example: AG
+        customerNumber:
+          type: string
+          maxLength: 100
+          minLength: 1
+          description: Customer number identifying the business partner or customer in the external calculation provider.
+          example: "202500"
+      additionalProperties: true
+    CalculationEntry:
+      type: object
+      description: Line item entry representing a product with quantity and pricing details.
+      required:
+        - id
+        - productId
+        - quantity
+        - salesMeasureUnit
+      properties:
+        id:
+          type: string
+          maxLength: 36
+          minLength: 36
+          pattern: '^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$'
+          description: >
+             Unique identifier in UUID format for the entry within the calculation request.
+             A UUID is a universally unique identifier represented as 32 hexadecimal (base-16) digits.
+             Its format is five groups separated by four hyphens, in the form of 8-4-4-4-12.
+          example: "f8726344-1862-48e9-8e53-a2b2962743e1"
+        productId:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Identifier of the product.
+          example: "1934795"
+        quantity:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+          description: Total number of products in the entry.
+          example: 1
+        salesMeasureUnit:
+          $ref: '#/components/schemas/CalculationSalesMeasureUnit'
+      additionalProperties: true
+    CalculationSalesMeasureUnit:
+          type: object
+          description: Sales unit information.
+          required:
+            - code
+          properties:
+            code:
+              type: string
+              maxLength: 255
+              minLength: 1
+              description: >
+                Internal sales unit code as configured in the SAP Commerce Cloud, cloud ERP edition catalog, defined freely by the customer.
+              example: "PC"
+            isoCode:
+              type: string
+              maxLength: 3
+              minLength: 1
+              description: Standard ISO code corresponding to the sales unit.
+              example: "PCE"
+          additionalProperties: true
+    CalculationShipment:
+      type: object
+      description: Shipment information.
+      required:
+        - id
+        - shipmentEntries
+      properties:
+        id:
+          type: string
+          maxLength: 36
+          minLength: 36
+          pattern: '^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$'
+          description: > 
+            Unique identifier for the shipment in UUID format.
+            A UUID is a universally unique identifier represented as 32 hexadecimal (base-16) digits.
+            Its format is five groups separated by four hyphens, in the form of 8-4-4-4-12.
+          example: "a1726344-1862-48e9-8e53-a2b2962743e1"
+        shipmentEntries:
+          type: array
+          maxItems: 60
+          minItems: 1
+          description: >
+            List of entries included in this shipment. 
+            Each entry references a line item with its quantity. 
+            At least one entry is required. Maximum 60 entries allowed.
+          items:
+            $ref: '#/components/schemas/CalculationShipmentEntry'
+        fulfillmentSiteId:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description:  >
+            Represents an organizational unit within logistics where materials are produced, stored, or shipped from. Used in B2B scenarios to determine shipment location instead of address.
+        shippingConditionCode:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: >
+            Shipping condition code (VSBED) used in external calculation provider to control
+            delivery and transportation processing rules.
+            It is used in logistics execution to determine shipping priority,
+            route scheduling, and delivery lead time calculation.
+            Typical values may represent standard shipping, express shipping,
+            or customer-specific delivery conditions.
+          example: "01"
+      additionalProperties: true
+    CalculationShipmentEntry:
+      type: object
+      description: Shipment entry information.
+      required:
+        - id
+        - quantity
+      properties:
+        id:
+          type: string
+          maxLength: 36
+          minLength: 36
+          pattern: '^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$'
+          description: > 
+            Identifier of the entry in UUID format.
+            A UUID is a universally unique identifier represented as 32 hexadecimal (base-16) digits.
+            Its format is five groups separated by four hyphens, in the form of 8-4-4-4-12.
+          example: "a2726344-1862-48e9-8e53-a2b2962743e1"
+        quantity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          description: Quantity of the entry in the shipment.
+          example: 2
+      additionalProperties: true
+    CalculationAddress:
+      type: object
+      required:
+        - type
+        - postalAddress
+      description: Address used as input for the calculation, such as the delivery (ship-to) or billing (bill-to) location, used to determine taxes, regional pricing, and shipping costs.
+      properties:
+        type:
+          type: string
+          maxLength: 32
+          minLength: 1
+          description: |
+            Role of the address in the calculation. Allowed values are: 
+            - shipTo: Address of the recipient where goods are delivered.
+            - billTo: Address of the party responsible for payment, where invoices are issued.
+          example: shipTo
+        organizationName:
+          $ref: '#/components/schemas/CalculationAddressOrganizationName'
+        postalAddress:
+          $ref: '#/components/schemas/CalculationPostalAddress'
+      additionalProperties: true
+    CalculationPostalAddress:
+      type: object
+      required:
+        - country
+      description: Postal address.
+      properties:
+        country:
+          $ref: '#/components/schemas/CalculationPostalAddressCountry'
+        primaryRegion:
+          $ref: '#/components/schemas/CalculationPostalAddressRegion'
+        district:
+          $ref: '#/components/schemas/CalculationPostalAddressDistrict'
+        town:
+          $ref: '#/components/schemas/CalculationPostalAddressTown'
+        postCode:
+          type: string
+          maxLength: 128
+          minLength: 1
+          description: Postal code.
+          example: "90401"
+        street:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Street name.
+          example: "Ocean Avenue"
+        houseNumber:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: House number.
+          example: "200"
+        building:
+          maxLength: 255
+          type: string
+          description: Number or abbreviation of a building.
+          example: "B1"
+        floor:
+          maxLength: 255
+          type: string
+          description: Floor of a building.
+          example: "15"
+        door:
+          maxLength: 255
+          type: string
+          description: Number or identifier of an apartment.
+          example: "1A"
+        poBox:
+          maxLength: 255
+          type: string
+          description: Post office box number.
+          example: "123456"
+      additionalProperties: true
+    CalculationPostalAddressCountry:
+      type: object
+      required:
+        - code
+      description: Country or region.
+      properties:
+        code:
+          type: string
+          maxLength: 2
+          minLength: 2
+          pattern: "^[a-zA-Z]{2}$"
+          description: ISO code of the country or region.
+          example: US
+      additionalProperties: true
+    CalculationPostalAddressRegion:
+      type: object
+      required:
+        - code
+      description: Primary region, which is a country subdivision, such as, a province or a state. This code is based on a two-character ISO 3166-1 code followed by a separator and an up to three-character ISO 3166-2 subdivision code.
+      properties:
+        code:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: ISO code of the primary region in the postal address.
+          example: US-GA
+        shortCode:
+          maxLength: 255
+          minLength: 1
+          type: string
+          description: ISO code of the primary region in short format.
+          example: CA
+      additionalProperties: true
+    CalculationPostalAddressDistrict:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+          description: Name of the district in the postal address.
+          example: 8th
+      description: District information.
+      additionalProperties: true
+    CalculationPostalAddressTown:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+          description: Name of the city or town in the postal address.
+          example: New York City
+      description: City or town information.
+      additionalProperties: true
+    CalculationAddressOrganizationName:
+      type: object
+      required:
+        - orgNameLine1
+      description: Organization's name.
+      properties:
+        orgNameLine1:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: First line of the organization name.
+          example: "SAP Inc."
+        orgNameLine2:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Second line of the organization name.
+          example: "Canada Labs."
+        orgNameLine3:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Third line of the organization name.
+          example: "IT Department."
+      additionalProperties: true
+    PassCalculationOperationInput:
+      required:
+        - data
+        - operationId
+      type: object
+      properties:
+        operationId:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: |
+            Identifier of the operation to be performed. For calculation, the value must be "passCalculationResult", which instructs the commerce engine to apply the provided calculation result to the cart.
+          example: passCalculationResult
+        data:
+          $ref: '#/components/schemas/CalculationInput'
+      description: Operation that returns the calculated result (prices, discounts, taxes, and additional cost results) from the service provider back to the commerce engine.
+      additionalProperties: true
+      example:
+          - operationId: passCalculationResult
+            data:
+              currencyCode: "USD"
+              entries:
+                - id: "1f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41"
+                  costs:
+                    - type: "product"
+                      basePrice: 200.00
+                      appliedDiscounts:
+                        - code: "Discount1"
+                          group: "entryDiscount"
+                          type: "percent"
+                          rate: 10
+                          value: 20.00
+                      appliedTaxes:
+                        - code: "VAT1"
+                          rate: 10
+                          value: 16.36
+                          absolute: false
+                - id: "2f3c2c1e-7f2d-4b6a-9d8c-1c3f9a2e5b41"
+                  costs:
+                    - type: "product"
+                      basePrice: 100.00
+                      appliedDiscounts:
+                        - code: "Discount2"
+                          group: "entryDiscount"
+                          type: "absolute"
+                          rate: 10
+                          value: 10.00
+                      appliedTaxes:
+                        - code: "VAT2"
+                          rate: 10
+                          value: 10
+                          absolute: true
+              shipmentCosts:
+                costLevel: global
+                costs:
+                  - type: "shippingFee"
+                    basePrice: 20.00
+                    appliedDiscounts:
+                      - code: "ShipmentDiscount001"
+                        group: "shipmentDiscount"
+                        type: "percent"
+                        rate: 25
+                        value: 5.00
+                    appliedTaxes:
+                      - code: "VAT1"
+                        rate: 10
+                        value: 1.36
+                        absolute: false
+    CalculationInput:
+      type: object
+      description: Calculation result returned by the service provider, containing per-entry, per-additional-cost, and header-level pricing, discount, and tax information.
+      required:
+        - currencyCode
+        - entries
+      properties:
+        currencyCode:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: Three-letter currency code (ISO 4217) of the calculation result. Must match the currency.code provided in the request.
+          example: "USD"
+        entries:
+          type: array
+          minItems: 1
+          maxItems: 60
+          description: List of calculated results for each entry, including base price, discounts, and taxes.
+          items:
+            $ref: '#/components/schemas/CalculationEntryInput'
+        shipmentCosts:
+          $ref: '#/components/schemas/CalculationShipmentCostsInput'
+      additionalProperties: true
+    CalculationEntryInput:
+      type: object
+      description: Calculated pricing information for a single line item entry, including base price, applied discounts, and taxes.
+      required:
+        - id
+        - costs
+      properties:
+        id:
+          type: string
+          maxLength: 36
+          minLength: 36
+          pattern: '^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$'
+          description: >
+            Unique identifier of the line item entry in the calculation result in UUID format,
+            matching the ID of the corresponding entry in the request payload.
+            A UUID is a universally unique identifier represented as 32 hexadecimal (base-16) digits.
+            Its format is five groups separated by four hyphens, in the form of 8-4-4-4-12.
+          example: "f8726344-1862-48e9-8e53-a2b2962743e1"
+        costs:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: List of calculated cost results.
+          items:
+            $ref: '#/components/schemas/CalculationCostInput'
+      additionalProperties: true
+    CalculationDiscountItemInput:
+      type: object
+      description: Discount item representing a calculated discount component.
+      required:
+        - code
+        - group
+        - value
+        - type
+      properties:
+        code:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Unique code identifying the discount promotion or rule.
+          example: "SUMMER10_DISCOUNT_001"
+        group:
+          type: string
+          maxLength: 32
+          minLength: 1
+          description: |
+            Group or category to which the discount belongs, used for organizing discount types.
+            Allowed values:
+            - entryDiscount: discount applied directly to an entry.
+            - headerDiscount: discount applied at the header level and prorated to entries.
+            - shipmentDiscount: discount applied at the shipment level.
+          example: "entryDiscount"
+        type:
+          type: string
+          maxLength: 32
+          minLength: 1
+          description: |
+            Type of discount applied. Allowed values include: percent, absolute, quantity, other.
+          example: "percent"
+        value:
+          type: number
+          format: double
+          minimum: 0
+          description: >
+            Total discount amount applied to the corresponding scope after calculation.
+            The scope is determined by the discount group, such as entry, shipment, or header.
+            The value represents the aggregated discount amount for that scope and is not a per-unit or per-quantity value.
+          example: 10.00
+        rate:
+          type: number
+          format: double
+          minimum: 0
+          description: |
+            Discount rate value, interpreted according to the type:
+            - `percent`: percentage value (e.g., 10 means 10% discount)
+            - `absolute`: fixed discount amount (e.g., 5.00 means $5 discount)
+            - `quantity`: discount per unit (e.g., 2.00 means $2 discount per unit)
+          example: 10.00
+        proRateUnitNr:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          description: Number of units used as the basis for prorating quantity-based discounts. Applicable only when type is quantity.
+          example: 1
+      additionalProperties: true
+    CalculationTaxItemInput:
+      type: object
+      description: Calculated result for an individual tax applied to an entry, an additional cost, or at the header level.
+      required:
+        - code
+        - value
+        - absolute
+      properties:
+        code:
+          type: string
+          maxLength: 255
+          minLength: 1
+          description: Unique identifier of the tax (for example, a jurisdiction or tax category code).
+          example: "TAX_US_CA"
+        value:
+          type: number
+          format: double
+          minimum: 0
+          description: >
+            Total calculated tax amount applied to this tax component, expressed in the calculation currency.
+            The value represents the amount for the complete applied scope and is not a per-unit or per-quantity value.
+          example: 7.25
+        rate:
+          type: number
+          minimum: 0
+          format: double
+          description: |
+            Tax rate or absolute tax value, interpreted based on the value of the "absolute" flag.
+            - When "absolute" is true, the rate represents a fixed tax amount (for example, 6 means 6 currency units of tax).
+            - When "absolute" is false, the rate represents a percentage (for example, 6 means 6%).
+          example: 7.25
+        absolute:
+          type: boolean
+          description: Indicates whether the tax is expressed as a fixed amount (true) or as a percentage rate (false).
+          example: true
+      additionalProperties: true
+    CalculationShipmentInput:
+      type: object
+      description: Calculated result for a shipment.
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          maxLength: 36
+          minLength: 36
+          pattern: '^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$'
+          description: >
+            Identifier of the shipment in UUID format, matching the request shipment ID .
+            A UUID is a universally unique identifier represented as 32 hexadecimal (base-16) digits.
+            Its format is five groups separated by four hyphens, in the form of 8-4-4-4-12.
+          example: "a1726344-1862-48e9-8e53-a2b2962743e1"
+        costs:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: List of calculated cost results.
+          items:
+            $ref: '#/components/schemas/CalculationCostInput'
+      additionalProperties: true
+    CalculationCostInput:
+      type: object
+      description: Calculated cost, including basePrice, applied discounts and taxes.
+      required:
+        - type
+        - basePrice
+      properties:
+        type:
+          type: string
+          maxLength: 32
+          minLength: 1
+          description: >
+            Type of the cost.  The allowed values vary depending on the node. 
+            For the entries node, the allowed value is product, while for the shipments node, the allowed value is shippingFee.
+          example: "product"
+        basePrice:
+          type: number
+          format: double
+          minimum: 0
+          description: >
+            Original amount before any discounts are applied.
+            The meaning of this field depends on the value of the "type" field:
+            - type=product: Represents the original unit price of the product before any discounts.
+            - type=shippingFee: Represents the original shipping fee charged for the shipment before any discounts are applied.
+          example: 19.99
+        appliedDiscounts:
+          type: array
+          minItems: 0
+          maxItems: 20
+          description: List of discounts applied to the cost, in the order they were applied.
+          items:
+            $ref: '#/components/schemas/CalculationDiscountItemInput'
+        appliedTaxes:
+          type: array
+          minItems: 0
+          maxItems: 20
+          description: List of taxes applied to the cost after discounts.
+          items:
+            $ref: '#/components/schemas/CalculationTaxItemInput'
+      additionalProperties: true
+    CalculationShipmentCostsInput:
+      type: object
+      description: Shipment cost calculation result information.
+      oneOf:
+        - $ref: '#/components/schemas/CalculationShipmentGlobalCostsInput'
+        - $ref: '#/components/schemas/CalculationShipmentLevelCostsInput'
+      discriminator:
+        propertyName: costLevel
+        mapping:
+          global: '#/components/schemas/CalculationShipmentGlobalCostsInput'
+          shipment: '#/components/schemas/CalculationShipmentLevelCostsInput'
+      additionalProperties: true
+    CalculationShipmentGlobalCostsInput:
+      type: object
+      description: Global shipment cost result.
+      required:
+        - costLevel
+        - costs
+      properties:
+        costLevel:
+          type: string
+          maxLength: 32
+          minLength: 1
+          description: >
+            Defines the level at which costs are calculated.
+            `global` means the cost is calculated once based on the complete calculation object. 
+          example: "global"
+        costs:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: List of shipment calculated cost results at global level.
+          items:
+            $ref: '#/components/schemas/CalculationCostInput'
+      additionalProperties: true
+    CalculationShipmentLevelCostsInput:
+      type: object
+      description: Shipment-level shipment cost result.
+      required:
+        - costLevel
+        - shipments
+      properties:
+        costLevel:
+          type: string
+          description: >
+            Defines the level at which costs are calculated.
+            `shipment` means the cost is calculated separately for each shipment.
+          example: "shipment"
+        shipments:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: List of shipment-level calculation results.
+          items:
+            $ref: '#/components/schemas/CalculationShipmentInput'
+      additionalProperties: true
+    Error:
+      required:
+        - code
+        - message
+      type: object
+      description: Standard error response returned for HTTP error status codes (such as 400, 401, 403, 500), containing a technical error code, a user-friendly message, and optional details to help identify the cause.
+      properties:
+        code:
+          type: string
+          maxLength: 255
+          description: Technical error code used by clients for programmatic error handling and by SAP support for diagnostics.
+          example: validation_violation
+        message:
+          type: string
+          maxLength: 255
+          description: Human-readable, user-friendly description of the error.
+          example: The resource could not be created.
+        target:
+          type: string
+          maxLength: 255
+          description: |
+            Attribute that identifies the data element related to the error.
+            Depending on the cause, the target may contain a resource path
+            (URI), a query parameter name, or a header name.
+          example: namespace/v1/resources
+        details:
+          type: array
+          maxItems: 50
+          description: Optional list of nested error details that provide additional information about the root cause when error processing requires it.
+          items:
+            $ref: '#/components/schemas/ErrorDetails'
+      additionalProperties: false
+    ErrorDetails:
+      required:
+        - code
+        - message
+        - target
+      type: object
+      description: Detailed information about a sub-issue contributing to a parent error, used to communicate field-level or specific validation problems.
+      properties:
+        code:
+          type: string
+          maxLength: 255
+          description: Technical error code that classifies the nested error and is used by clients for programmatic handling.
+          example: maxLength
+        message:
+          type: string
+          maxLength: 255
+          description: Human-readable, user-friendly description of the nested error.
+          example: 'Max length of 25: stringAttribute has more than 20 characters.'
+        target:
+          type: string
+          maxLength: 255
+          description: |
+            Attribute that identifies the specific element related to the
+            nested error, such as a field name in the request payload using
+            bean notation (for example, entries[0].quantity).
+          example: stringAttribute
+    AddMessagesOperationInput:
+      type: object
+      required:
+        - operationId
+      description: |
+        Operation that allows the service provider to attach informational or
+        warning messages to the response, providing additional context to the
+        API consumer without affecting the calculation result. This operation
+        must not be used to communicate errors; use the error response or
+        BusinessValidationErrorInput instead.
+      properties:
+        operationId:
+          type: string
+          maxLength: 255
+          example: addMessages
+          description: >-
+            Use the 'addMessages' operationId to provide additional
+            information in the form of warning and info messages. You should not
+            communicate error messages with this option. These messages are
+            intended to enhance the comprehension of various operations by
+            offering supplementary details and additional information after
+            successfully executing operations. Messages are designed to address
+            scenarios with a context of a specific operation. It's important to
+            note that messages are not persisted, which means there are no
+            guarantees for the delivery of messages beyond the underlying
+            protocol.
+        data:
+          type: object
+          description: Container for the messages to be added to the response.
+          properties:
+            messages:
+              type: array
+              minItems: 0
+              maxItems: 20
+              description: List of informational or warning messages emitted by the service provider for this operation.
+              items:
+                $ref: '#/components/schemas/InfoOrWarningMessage'
+          example:
+            messages:
+              - kind: info
+                code: discount_available
+                message: >-
+                  You have a discount available in your account that can be
+                  applied to the cart!
+              - kind: warning
+                code: low_stock_product
+                message: Only 2 units are available!
+                target: 'cart.line[2]'
+    InfoOrWarningMessage:
+      type: object
+      description: |
+        An informational or warning message attached to the response. Info
+        messages communicate expected events or supplementary information,
+        while warning messages indicate unexpected events or potentially
+        unstable states that may require attention from the API consumer.
+      required:
+        - kind
+        - code
+        - message
+      properties:
+        kind:
+          type: string
+          maxLength: 255
+          description: >-
+            Info messages indicate that an expected event has occurred, the
+            application has reached an anticipated state, or there's additional
+            information useful for the API consumer. Info messages should not
+            contain critical information about issues that prevent successful
+            execution of the operation now and in future scenarios.  Warning
+            messages signal that an unexpected event has occurred, or an
+            application may be in an unstable state. It can describe potential
+            issues that could lead to an error in the future, requiring
+            additional actions from the API consumer. It's important to note
+            that the presence of warning messages doesn't signify an immediate
+            application failure. API consumers should pay attention to these
+            messages as they provide vital information necessary for the
+            immediate and successful execution of the relevant operation. In
+            cases where warning messages might potentially lead to future error
+            scenarios, it's imperative that these error scenarios are
+            well-described and not reliant on the warning messages themselves.
+          example: warning
+        code:
+          type: string
+          maxLength: 255
+          description: >-
+            Technical code of the info or warning situation used by clients for
+            technical handling. Code should use snake_case format.
+          example: low_stock_product
+        message:
+          type: string
+          maxLength: 255
+          description: >-
+            User-friendly message describing the info or warning message. This
+            field may be localized.
+          example: >-
+            Your shopping cart contains items that are currently low in stock.
+            Proceed with your cart promptly to secure these items before they
+            sell out.
+        target:
+          type: string
+          maxLength: 255
+          description: >-
+            Target attribute for the message. This may be empty if the message
+            is not specific. If the message is specific, it should contain a
+            target attribute which specifies the element in the request data
+            causing the inclusion of the message. The target attribute should
+            use the bean notation expression, such as product.variants[3].name.
+    BusinessErrorDetails:
+      type: object
+      required:
+        - code
+        - message
+        - target
+      description: |
+        Detailed information about a single business validation issue, used as
+        an item in the BusinessValidationErrorInput details array to describe a
+        specific element in the request data that caused the validation
+        failure.
+      properties:
+        code:
+          type: string
+          maxLength: 255
+          description: Technical code identifying the specific business validation issue.
+        message:
+          type: string
+          maxLength: 255
+          description: User-friendly message, describing the error
+          example: 'Max length of 25: stringAttribute has more than 20 characters'
+        target:
+          type: string
+          maxLength: 255
+          description: |
+            Attribute identifying the element in the request data that caused
+            the violation, expressed using bean notation (for example,
+            product.variants[3].name). May be empty if the violation is not
+            field-specific.
+    BusinessValidationErrorInput:
+      type: object
+      description: >-
+        Response body returned when a business validation rule prevents the
+        calculation from being performed. When implementing the extension
+        as a side-by-side service, the response MUST return a 2xx HTTP status
+        code; the commerce engine will automatically translate this into a 400
+        HTTP status on the original API call that invoked the extension point.
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          description: The business validation error details, including a code, message, and optionally a target and nested details.
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              maxLength: 255
+              minLength: 1
+              description: |
+                Technical error code used by clients for programmatic error handling 
+                and by SAP support for diagnostics. Known value: 'validation_violation'. 
+                Additional codes may be introduced in future versions — receivers MUST 
+                handle unknown values gracefully.
+              example: validation_violation
+            message:
+              type: string
+              maxLength: 255
+              description: >-
+                User-friendly message that describes the error. This field may
+                be localized.
+            target:
+              type: string
+              maxLength: 255
+              description: >-
+                Target attribute for the error message. This structure describes
+                a data element, for example, a resource path. The top-level
+                error attribute target may be empty if the error is not
+                specific.
+            details:
+              type: array
+              maxItems: 50
+              description: >-
+                Array related to the error message. If error processing requires
+                nesting of error responses, it must use the details field for
+                this purpose. The top level code attribute should represent in a
+                generic way nested errors. The details field must contain an
+                array of JSON objects that have code and message properties with
+                the same semantics as described above.
+              items:
+                $ref: '#/components/schemas/BusinessErrorDetails'
+      example:
+          error:
+             code: "validation_violation"
+             message: "Calculation cannot be performed due to invalid product configuration"
+             target: "entries[0].productId"
+             details:
+               - code: "invalid_product"
+                 message: "Product PROD001 is not available for the selected sales area"
+                 target: "entries[0].productId"
+  securitySchemes:
+    oauth2_authorization_code:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: /authserver/oauth2/authorize
+          tokenUrl: /authserver/oauth2/token
+          scopes: {}
+x-sap-stateInfo:
+  state: active
+x-sap-api-type: REST
+x-sap-shortText: Perform Calculation by External Provider

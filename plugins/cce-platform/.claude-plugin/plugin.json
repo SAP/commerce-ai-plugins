@@ -1,0 +1,14 @@
+{
+  "name": "cce-platform",
+  "displayName": "cce-platform",
+  "description": "Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform knowledge and capabilities.",
+  "version": "1.0.0",
+  "author": {
+    "name": "SAP Commerce Cloud",
+    "url": "https://github.com/SAP/commerce-ai-plugins"
+  },
+  "homepage": "https://github.com/SAP/commerce-ai-plugins/tree/main/plugins/cce-platform",
+  "repository": "https://github.com/SAP/commerce-ai-plugins",
+  "license": "Apache-2.0",
+  "keywords": ["sap", "commerce", "cce", "cloud-erp", "extensibility"]
+}
