@@ -9,25 +9,6 @@
   },
   "plugins": [
     {
-      "name": "opf-configuration",
-      "source": "./plugins/opf-configuration",
-      "description": "Provision and validate SAP OPF-Plus PSP integrations against a pre-production tenant with sandbox PSP credentials.",
-      "keywords": [
-        "sap",
-        "commerce",
-        "opf",
-        "payment",
-        "psp",
-        "integration"
-      ],
-      "license": "Apache-2.0",
-      "homepage": "https://github.com/SAP/commerce-ai-plugins/tree/main/plugins/opf-configuration",
-      "repository": "https://github.com/SAP/commerce-ai-plugins",
-      "skills": [
-        "./skills/opf-psp-integration"
-      ]
-    },
-    {
       "name": "cce-platform",
       "source": "./plugins/cce-platform",
       "description": "Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform knowledge and capabilities.",

@@ -18,7 +18,6 @@ See each plugin's README for its tested harness and model.
 | Plugin | Description |
 | --- | --- |
 | [cce-platform](plugins/cce-platform/README.md) | Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform knowledge and capabilities. |
-| [opf-configuration](plugins/opf-configuration/README.md) | Provision and validate SAP Commerce Cloud, open payment framework-Plus PSP integrations against a pre-production tenant with sandbox PSP credentials. |
 
 ## Download and Installation
 
