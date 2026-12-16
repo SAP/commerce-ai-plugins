@@ -7,9 +7,10 @@
 # and are not required for merge. The opt-in local hook still blocks commits.
 #
 # Host-reference scope: this is the PUBLIC repo. The host mistake it must catch
-# is a stray reference to the INTERNAL host github.tools.sap — internal assets
-# must never leak into published content. The public host github.com is expected
-# and allowed everywhere.
+# is a stray reference to the SAP-internal GitHub Enterprise host — internal
+# assets must never leak into published content. The public host github.com is
+# expected and allowed everywhere. The regex below names the host with a
+# character class so that this file does not contain the host name itself.
 
 title = "commerce-ai-plugins gitleaks config"
 
@@ -21,8 +22,8 @@ useDefault = true
 
 [[rules]]
 id = "internal-github-host"
-description = "Internal GitHub host reference (github.tools.sap) — internal assets must never leak into the public repo; the public host github.com is allowed everywhere"
-regex = '''(?i)https?://(www\.)?github\.tools\.sap/'''
+description = "Internal GitHub host reference (SAP-internal GitHub Enterprise) — internal assets must never leak into the public repo; the public host github.com is allowed everywhere"
+regex = '''(?i)https?://(www\.)?github\.tools\.s[a]p/'''
 tags = ["sap-internal", "internal-host"]
 
 [[rules]]

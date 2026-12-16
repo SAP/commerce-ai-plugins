@@ -77,6 +77,23 @@ class CIConfigTests(unittest.TestCase):
         for value in ("I12345", "D1234567", "someC654321value"):
             self.assertIsNone(pattern.search(value))
 
+    def test_internal_host_rule_matches_without_naming_the_host(self):
+        # The internal host name is assembled at runtime so that no tracked file contains it.
+        internal_host = ".".join(["github", "tools", "s" + "ap"])
+        config_text = (ROOT / ".gitleaks.toml").read_text()
+        self.assertNotIn(internal_host, config_text.lower())
+        config = tomllib.loads(config_text)
+        rule = next(rule for rule in config["rules"] if rule["id"] == "internal-github-host")
+        pattern = re.compile(rule["regex"])
+        # Sub-tests are labelled by index so that a failure does not print the host in public CI logs.
+        for case, url in enumerate((f"https://{internal_host}/org/repo", f"http://www.{internal_host}/x",
+                                    f"HTTPS://{internal_host.upper()}/x")):
+            with self.subTest(match=case):
+                self.assertIsNotNone(pattern.search(url))
+        for case, url in enumerate(("https://github.com/SAP/commerce-ai-plugins", f"https://{internal_host}x/org")):
+            with self.subTest(no_match=case):
+                self.assertIsNone(pattern.search(url))
+
     def test_codeql_scans_python_and_actions_with_pinned_actions(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/codeql.yml").read_text())
         job = workflow["jobs"]["analyze"]
