@@ -1,0 +1,112 @@
+# Weekly snapshot of GitHub traffic (clones, views) into metrics/*.csv, keeping
+# history beyond the 14-day Traffic API window. Rows are de-duplicated by date.
+# Clones approximate plugin installs, since installing a plugin clones the repo.
+#
+# Never pushes to main: each run commits to a bot/traffic-snapshot-* branch and
+# opens a PR, or adds to the snapshot PR that is still open.
+name: traffic-snapshot
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: traffic-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select snapshot branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          open_branch=$(gh pr list --state open --base main --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("bot/traffic-snapshot-"))][0].headRefName // empty')
+          if [ -n "$open_branch" ]; then
+            echo "Adding to open snapshot PR branch: $open_branch"
+            git fetch origin "$open_branch"
+            git checkout -B "$open_branch" FETCH_HEAD
+            echo "SNAPSHOT_BRANCH=$open_branch" >> "$GITHUB_ENV"
+            echo "SNAPSHOT_PR_OPEN=true" >> "$GITHUB_ENV"
+          else
+            branch="bot/traffic-snapshot-$(date -u +%F)-${GITHUB_RUN_ID}"
+            echo "Creating snapshot branch: $branch"
+            git checkout -b "$branch"
+            echo "SNAPSHOT_BRANCH=$branch" >> "$GITHUB_ENV"
+            echo "SNAPSHOT_PR_OPEN=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Fetch + merge traffic into metrics/*.csv
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::TRAFFIC_TOKEN secret is not set." >&2
+            exit 1
+          fi
+
+          mkdir -p metrics
+
+          merge() {
+            api="$1"; key="$2"; csv="$3"; field="$4"
+            [ -f "$csv" ] || echo "date,count,uniques" > "$csv"
+            if ! gh api "repos/$REPO/traffic/$api" \
+                 --jq ".${key}[] | \"\(.timestamp[0:10]),\(.${field}),\(.uniques)\"" \
+                 > /tmp/new.csv; then
+              echo "::error::gh api traffic/$api failed (token lacks traffic access?)" >&2
+              exit 1
+            fi
+            if [ ! -s /tmp/new.csv ]; then
+              echo "::error::traffic/$api returned no rows." >&2
+              exit 1
+            fi
+            echo "traffic/$api: $(wc -l < /tmp/new.csv) day-rows fetched"
+            {
+              tail -n +2 "$csv"
+              cat /tmp/new.csv
+            } | awk -F, 'NF>=3 { rows[$1]=$0 } END { for (k in rows) print rows[k] }' \
+              | sort -t, -k1,1 > /tmp/body.csv
+            { echo "date,count,uniques"; cat /tmp/body.csv; } > "$csv.tmp"
+            mv "$csv.tmp" "$csv"
+          }
+
+          merge clones  clones  metrics/clones.csv count
+          merge views   views   metrics/views.csv  count
+
+          echo "--- metrics/clones.csv (tail) ---"; tail -5 metrics/clones.csv
+          echo "--- metrics/views.csv (tail) ---";  tail -5 metrics/views.csv
+
+      - name: Commit to snapshot branch and open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A metrics/
+          if git diff --cached --quiet -- metrics/; then
+            echo "No traffic changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(metrics): weekly traffic snapshot"
+          git push origin "HEAD:refs/heads/$SNAPSHOT_BRANCH"
+          if [ "$SNAPSHOT_PR_OPEN" = "true" ]; then
+            echo "Updated open snapshot PR on $SNAPSHOT_BRANCH."
+          else
+            gh pr create --base main --head "$SNAPSHOT_BRANCH" \
+              --title "chore(metrics): weekly traffic snapshot" \
+              --body "Automated weekly update of metrics/clones.csv and metrics/views.csv from the GitHub Traffic API. Contains aggregate daily counts only; no personal data."
+          fi
