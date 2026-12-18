@@ -1,0 +1,10 @@
+{
+  "skill_name": "ccv2-update-generate-documentation",
+  "evals": [
+    {"id": 1, "prompt": "Generate the UPDATE_REPORT.md after the transformation phase completed", "should_trigger": true},
+    {"id": 2, "prompt": "Produce the final PDF documentation report for the Commerce update", "should_trigger": true},
+    {"id": 3, "prompt": "Update the report with the build results", "should_trigger": true},
+    {"id": 4, "prompt": "Fix the build errors in the Commerce project", "should_trigger": false},
+    {"id": 5, "prompt": "Transform the javax imports in custom code", "should_trigger": false}
+  ]
+}

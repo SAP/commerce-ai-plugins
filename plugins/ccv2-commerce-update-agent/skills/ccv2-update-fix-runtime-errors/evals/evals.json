@@ -1,0 +1,10 @@
+{
+  "skill_name": "ccv2-update-fix-runtime-errors",
+  "evals": [
+    {"id": 1, "prompt": "Runtime validation smoke tests are failing — HAC returns 403 and Backoffice shows BeanCreationException", "should_trigger": true},
+    {"id": 2, "prompt": "Fix the runtime errors after the SAP Commerce update", "should_trigger": true},
+    {"id": 3, "prompt": "Solr core is not found during the runtime check", "should_trigger": true},
+    {"id": 4, "prompt": "Fix build errors in the SAP Commerce project", "should_trigger": false},
+    {"id": 5, "prompt": "Fix ant updatesystem errors", "should_trigger": false}
+  ]
+}

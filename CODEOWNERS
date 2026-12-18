@@ -19,3 +19,6 @@
 # 779-team scan). Using @SAP/commerce-ai-plugins-team as the owner until the team is
 # created and granted read access to this repository.
 /plugins/cce-platform/      @SAP/commerce-ai-plugins-team
+
+# ccv2-commerce-update-agent — owned by the commerce-ai-plugins team.
+/plugins/ccv2-commerce-update-agent/  @SAP/commerce-ai-plugins-team

@@ -1,0 +1,9 @@
+{
+  "skill_name": "ccv2-update-build-sap-commerce",
+  "evals": [
+    {"id": 1, "prompt": "Build SAP Commerce after the code transformation", "should_trigger": true},
+    {"id": 2, "prompt": "Run ant clean all on the Commerce project", "should_trigger": true},
+    {"id": 3, "prompt": "Fix build errors", "should_trigger": false},
+    {"id": 4, "prompt": "Start the SAP Commerce server", "should_trigger": false}
+  ]
+}

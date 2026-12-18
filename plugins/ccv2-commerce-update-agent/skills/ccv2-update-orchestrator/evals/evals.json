@@ -1,0 +1,10 @@
+{
+  "skill_name": "ccv2-update-orchestrator",
+  "evals": [
+    {"id": 1, "prompt": "Start the complete SAP Commerce JDK 17 to JDK 21 update workflow", "should_trigger": true},
+    {"id": 2, "prompt": "Run the full end-to-end commerce update process for the custom code", "should_trigger": true},
+    {"id": 3, "prompt": "Orchestrate the full commerce update from analysis through documentation", "should_trigger": true},
+    {"id": 4, "prompt": "Fix the build errors from the ant clean all output", "should_trigger": false},
+    {"id": 5, "prompt": "Transform the javax imports to jakarta in my custom extension", "should_trigger": false}
+  ]
+}

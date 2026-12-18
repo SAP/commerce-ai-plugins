@@ -1,0 +1,11 @@
+{
+  "skill_name": "ccv2-update-start",
+  "evals": [
+    {"id": 1, "prompt": "Start the SAP Commerce update", "should_trigger": true},
+    {"id": 2, "prompt": "Run /ccv2-update-start to begin the Commerce update", "should_trigger": true},
+    {"id": 3, "prompt": "Begin the JDK 17 to JDK 21 update for my Commerce project", "should_trigger": true},
+    {"id": 4, "prompt": "Kick off the Commerce update with --force flag", "should_trigger": true},
+    {"id": 5, "prompt": "Fix the build errors in my Commerce project", "should_trigger": false},
+    {"id": 6, "prompt": "Run ccv2-update-transform-dynamic only", "should_trigger": false}
+  ]
+}

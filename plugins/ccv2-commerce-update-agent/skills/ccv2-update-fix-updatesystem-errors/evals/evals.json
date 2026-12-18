@@ -1,0 +1,10 @@
+{
+  "skill_name": "ccv2-update-fix-updatesystem-errors",
+  "evals": [
+    {"id": 1, "prompt": "Fix the ant updatesystem errors", "should_trigger": true},
+    {"id": 2, "prompt": "ant updatesystem failed with type system conflicts, fix them", "should_trigger": true},
+    {"id": 3, "prompt": "The database schema update failed, apply targeted fixes", "should_trigger": true},
+    {"id": 4, "prompt": "Fix build compilation errors in the SAP Commerce project", "should_trigger": false},
+    {"id": 5, "prompt": "Fix runtime smoke test failures after server startup", "should_trigger": false}
+  ]
+}

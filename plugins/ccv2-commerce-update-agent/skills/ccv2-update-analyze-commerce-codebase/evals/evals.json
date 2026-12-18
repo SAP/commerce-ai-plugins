@@ -1,0 +1,12 @@
+{
+  "skill_name": "ccv2-update-analyze-commerce-codebase",
+  "evals": [
+    {"id": 1, "prompt": "Analyze the SAP Commerce codebase and generate the transformation plan", "should_trigger": true},
+    {"id": 2, "prompt": "Scan the customer's /bin/custom directory for javax imports and Spring 6 issues", "should_trigger": true},
+    {"id": 3, "prompt": "Produce the transformation-plan.json for the Commerce update", "should_trigger": true},
+    {"id": 4, "prompt": "Assess the risk and effort for the SAP Commerce update", "should_trigger": true},
+    {"id": 5, "prompt": "Apply the javax to jakarta transformations based on the release notes", "should_trigger": false},
+    {"id": 6, "prompt": "Fix the build compilation errors", "should_trigger": false},
+    {"id": 7, "prompt": "Run ant build and report the results", "should_trigger": false}
+  ]
+}

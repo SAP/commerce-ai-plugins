@@ -1,0 +1,12 @@
+{
+  "skill_name": "ccv2-update-transform-dynamic",
+  "evals": [
+    {"id": 1, "prompt": "Apply the doc-derived transformations for release 2211-jdk21.4 to the customer's custom code", "should_trigger": true},
+    {"id": 2, "prompt": "Derive javax to jakarta rules from the update_releases docs and apply them", "should_trigger": true},
+    {"id": 3, "prompt": "Apply the Spring 6 API changes mandated by the release notes to the codebase", "should_trigger": true},
+    {"id": 4, "prompt": "Transform the per-release slice of the transformation plan using documentation-derived rules", "should_trigger": true},
+    {"id": 5, "prompt": "Fix the build compilation errors in the customer extensions", "should_trigger": false},
+    {"id": 6, "prompt": "Analyze the SAP Commerce codebase and produce the transformation plan", "should_trigger": false},
+    {"id": 7, "prompt": "Run ant build and fix the remaining errors", "should_trigger": false}
+  ]
+}

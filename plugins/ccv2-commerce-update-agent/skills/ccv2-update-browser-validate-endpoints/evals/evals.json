@@ -1,0 +1,10 @@
+{
+  "skill_name": "ccv2-update-browser-validate-endpoints",
+  "evals": [
+    {"id": 1, "prompt": "Validate SAP Commerce endpoints using the real browser after the update", "should_trigger": true},
+    {"id": 2, "prompt": "Run the browser endpoint validation gate on the running Commerce server", "should_trigger": true},
+    {"id": 3, "prompt": "Check if HAC and Backoffice render correctly in Chrome", "should_trigger": true},
+    {"id": 4, "prompt": "Fix runtime errors in the Commerce server", "should_trigger": false},
+    {"id": 5, "prompt": "Build the SAP Commerce project", "should_trigger": false}
+  ]
+}

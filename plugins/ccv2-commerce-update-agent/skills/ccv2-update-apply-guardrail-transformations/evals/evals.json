@@ -1,0 +1,9 @@
+{
+  "skill_name": "ccv2-update-apply-guardrail-transformations",
+  "evals": [
+    {"id": 1, "prompt": "Apply the remaining transformations after the per-release transform loop", "should_trigger": true},
+    {"id": 2, "prompt": "Run the ccv2-update-apply-guardrail-transformations catch-all sweep for unhandled plan items", "should_trigger": true},
+    {"id": 3, "prompt": "Apply javax to jakarta transformations based on the release notes", "should_trigger": false},
+    {"id": 4, "prompt": "Fix build compilation errors", "should_trigger": false}
+  ]
+}
