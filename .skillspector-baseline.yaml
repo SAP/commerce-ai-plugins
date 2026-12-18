@@ -199,6 +199,9 @@ rules:
   - rule_id: TM1
     path: "*skills/ccv2-update-orchestrator/references/phase-implementation.md"
     reason: "False positive — TM1 'Tool Parameter Abuse' matches hard-invariant bullets listing destructive commands the skill must NOT run (e.g. rm -rf, git reset --hard). Anti-abuse safety guards naming the bad patterns, not instructions to run them."
+  - rule_id: TM1
+    path: "*skills/ccv2-update-analyze-commerce-codebase/references/customize-solr-tomcat.md"
+    reason: "False positive — TM1 'Tool Parameter Abuse' matches `rm -f update-artifacts/transformation-plan-*.json`, which clears the plugin's own per-release plan files in its output directory before regenerating them. Fixed path under the plugin's artifact directory; no user- or attacker-controlled parameters."
 
   # TM2 — Tool Misuse: Chaining Abuse
   - rule_id: TM2

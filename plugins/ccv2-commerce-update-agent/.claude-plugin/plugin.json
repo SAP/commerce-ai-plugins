@@ -1,0 +1,21 @@
+{
+  "name": "ccv2-commerce-update-agent",
+  "displayName": "CCv2 Commerce Update Agent",
+  "description": "Automated SAP Commerce Update for any supported release range — major (JDK 17 → JDK 21) or minor (JDK 21.X → JDK 21.Y). Coordinates specialized skills across analysis, transformation, build, runtime validation, and reporting phases.",
+  "version": "1.0.0",
+  "author": {
+    "name": "SAP Commerce Cloud",
+    "url": "https://github.com/SAP/commerce-ai-plugins"
+  },
+  "homepage": "https://github.com/SAP/commerce-ai-plugins/tree/main/plugins/ccv2-commerce-update-agent",
+  "repository": "https://github.com/SAP/commerce-ai-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "SAP Commerce Cloud",
+    "ccv2",
+    "Framework",
+    "Framework Update",
+    "Commerce Update"
+  ],
+  "mcpServers": "./.mcp.json"
+}

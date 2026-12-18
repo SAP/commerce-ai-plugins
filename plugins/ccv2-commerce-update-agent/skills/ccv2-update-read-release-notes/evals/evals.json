@@ -1,0 +1,11 @@
+{
+  "skill_name": "ccv2-update-read-release-notes",
+  "evals": [
+    {"id": 1, "prompt": "Load SAP Commerce release notes and generate the UPDATE_ANALYSIS.md", "should_trigger": true},
+    {"id": 2, "prompt": "Run ccv2-update-read-release-notes of the Commerce update to read the release documentation", "should_trigger": true},
+    {"id": 3, "prompt": "Detect the source version and extract resolved library versions for the JDK21 update", "should_trigger": true},
+    {"id": 4, "prompt": "What are the Spring Framework changes in 2211-jdk21.15?", "should_trigger": true},
+    {"id": 5, "prompt": "Analyze the custom SAP Commerce codebase for update issues", "should_trigger": false},
+    {"id": 6, "prompt": "Build the SAP Commerce project after transformations", "should_trigger": false}
+  ]
+}

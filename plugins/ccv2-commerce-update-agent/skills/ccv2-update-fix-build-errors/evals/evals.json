@@ -1,0 +1,10 @@
+{
+  "skill_name": "ccv2-update-fix-build-errors",
+  "evals": [
+    {"id": 1, "prompt": "Fix the build errors after the SAP Commerce compilation failed", "should_trigger": true},
+    {"id": 2, "prompt": "ccv2-update-build-sap-commerce returned errors, fix them now", "should_trigger": true},
+    {"id": 3, "prompt": "Auto-fix the categorized compilation errors from the ant build", "should_trigger": true},
+    {"id": 4, "prompt": "Fix runtime errors after starting the Commerce server", "should_trigger": false},
+    {"id": 5, "prompt": "Run the ant build for SAP Commerce", "should_trigger": false}
+  ]
+}
