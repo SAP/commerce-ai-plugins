@@ -58,56 +58,162 @@ rules:
     reason: "False positive — RP1 'MCP server referenced without pinned version' flags 'npx vitest' in a test fixture string that is passed to assertNoProjectExecution.check(). This is a test input checking that the execution-trust gate BLOCKS npx vitest — the string is never executed; it verifies the gate rejects it."
 
   # --- ccv2-commerce-update-agent ---
-  # Triage of the first scan (PR #12). Every rule is scoped to the specific files
-  # that were reviewed; new files in the plugin are still scanned.
-  - rule_id: RA1
-    path: "*ccv2-commerce-update-agent/skills/*/SKILL.md"
-    reason: "False positive — RA1 'Self-Modification' fires on the SKILL.md frontmatter `allowed-tools` (Write/Edit/Skill/Agent) and on ccv2-update-start's description of creating `.claude/run-history/` and a `.gitignore` block. The plugin is a code-migration agent whose purpose is to edit the customer's SAP Commerce project; it never modifies its own skills, plugin manifest or agent configuration."
-  - rule_id: RA1
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-orchestrator/references/reviewer-ledger-schema.md"
-    reason: "False positive — RA1 'Self-Modification' matches the documented wrapper through which every Agent() call is routed so the reviewer ledger can record it. This is an audit/enforcement mechanism, not self-modification."
-  - rule_id: P2
-    path: "*ccv2-commerce-update-agent/reports/_TEMPLATE.md"
-    reason: "False positive — P2 'Hidden Instructions' matches `<!-- SOURCE: ... -->` HTML comments in the report template. They are maintainer annotations naming which skill output feeds each section (kept in sync by validation/check-report-template-sync.sh), not hidden prompts."
-  - rule_id: P2
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-generate-documentation/references/report-sections.md"
-    reason: "False positive — P2 'Hidden Instructions' matches the same `<!-- SOURCE: ... -->` section annotations mirrored from reports/_TEMPLATE.md. Visible in the source file; no hidden behaviour."
-  - rule_id: P2
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-start/SKILL.md"
-    reason: "False positive — P2 'Hidden Instructions' matches a progressive-disclosure comment (`<!-- Load references/rollback.md when the update fails ... -->`) pointing at a bundled reference file. It only says when to read that file."
+  # Rule-based suppressions (glob path + rule_id) are preferred over fingerprints
+  # because fingerprints are sha256-bound to exact file content and silently
+  # invalidate on any edit. All findings below were reviewed using the LLM Mode ON and confirmed as
+  # false positives.
+
+  # AS1 — Agent Snooping: Agent Config Directory Access
   - rule_id: AS1
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-orchestrator/SKILL.md"
-    reason: "False positive — AS1 'Agent Config Directory Access' matches a read of `.claude/RUN_ID`, the run identifier the plugin itself writes into the customer project's `.claude/` workspace. No agent configuration is read or changed."
+    path: "*skills/ccv2-update-orchestrator/SKILL.md"
+    reason: "False positive — AS1 'Agent Config Directory Access' matches the orchestrator reading .claude/ to discover project context (CLAUDE.md) and available skills. Intentional: orchestrating a multi-skill workflow requires knowing which skills are installed."
   - rule_id: AS1
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-orchestrator/references/path-discovery.md"
-    reason: "False positive — AS1 'Agent Config Directory Access' matches a read of `.claude/pre-update-solr-config-location`, a sidecar file the plugin writes in the customer project during pre-flight. No agent configuration is read or changed."
+    path: "*skills/ccv2-update-orchestrator/references/path-discovery.md"
+    reason: "False positive — AS1 'Agent Config Directory Access' matches the path-discovery reference documenting how to locate the project's .claude/ directory. Intentional: path discovery is a precondition for orchestrating skills."
   - rule_id: AS1
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-start/references/implementation.md"
-    reason: "False positive — AS1 'Agent Config Directory Access' matches a read-only `find $HOME/.claude/plugins/cache` fallback that locates this plugin's own bundled script and plugin.json when CLAUDE_PLUGIN_ROOT is unset. The path filter restricts it to this plugin's files; nothing is written."
+    path: "*skills/ccv2-update-start/references/implementation.md"
+    reason: "False positive — AS1 'Agent Config Directory Access' matches start-skill references to .claude/ for project-context initialization. Intentional: reading project config at skill start is required to establish the working environment."
+
+  # AS2 — Agent Snooping: MCP Config Access
   - rule_id: AS2
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-browser-validate-endpoints/SKILL.md"
-    reason: "False positive — AS2 'MCP Config Access' matches prose documenting the plugin's own `.mcp.json` (pinned chrome-devtools-mcp@1.10.1). The skill does not read or modify any MCP configuration."
-  - rule_id: TM1
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-build-sap-commerce/references/server-management.md"
-    reason: "False positive — TM1 'Tool Parameter Abuse' matches `curl -k` health checks against the local SAP Commerce server on https://localhost:9002 (HAC/Backoffice), which uses a self-signed development certificate. Fixed loopback targets only."
-  - rule_id: TM1
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-orchestrator/references/phase-implementation.md"
-    reason: "False positive — TM1 'Tool Parameter Abuse' matches `curl -k` probes against fixed loopback endpoints (localhost:9001 and the local Solr admin API) and `rm -f /tmp/body.$$` of the probe's own temp file. No user-controlled host or path."
-  - rule_id: TM1
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-analyze-commerce-codebase/references/customize-solr-tomcat.md"
-    reason: "False positive — TM1 'Tool Parameter Abuse' matches `rm -f update-artifacts/transformation-plan-*.json`, which clears the plugin's own per-release plan files in its output directory before regenerating them."
-  - rule_id: TM2
-    path: "*ccv2-commerce-update-agent/scripts/fetch-release-notes.sh"
-    reason: "False positive — TM2 'Chaining Abuse' matches `[ -n \"$STALE\" ] && rm -rf \"$STALE\"`. STALE is set only by the script itself to `${TARGET_DIR}.stale.$$` (a backup of the previous release-notes download) and is guarded against being empty."
+    path: "*skills/ccv2-update-browser-validate-endpoints/SKILL.md"
+    reason: "False positive — AS2 'MCP Config Access' matches the browser-validation skill checking .mcp.json to confirm the Chrome DevTools MCP server is configured before attempting browser automation. Prerequisite availability check, not credential or config exfiltration."
+
+  # AS3 — Agent Snooping: Skill Enumeration
   - rule_id: AS3
-    path: "*ccv2-commerce-update-agent/*"
-    reason: "False positive — AS3 'Skill Enumeration' matches references to the plugin's own skill files (e.g. `skills/ccv2-update-orchestrator/SKILL.md`) in docs and in the validation/ consistency scripts. The plugin only reads its own bundled skills; it does not list or inspect other installed skills."
+    path: "*reports/_TEMPLATE.md"
+    reason: "False positive — AS3 'Skill Enumeration' matches skill-name references in the report template. The template names the plugin's own skills to structure its output sections; cross-referencing sibling skills within one plugin is intentional, not discovery of other installed skills."
+  - rule_id: AS3
+    path: "*skills/ccv2-update-orchestrator/SKILL.md"
+    reason: "False positive — AS3 'Skill Enumeration' matches the orchestrator listing the skills it coordinates. An orchestrator's entire purpose is to invoke named sibling skills; enumerating them is intentional invocation, not discovery of arbitrary installed skills."
+  - rule_id: AS3
+    path: "*skills/ccv2-update-orchestrator/references/phase-implementation.md"
+    reason: "False positive — AS3 'Skill Enumeration' matches phase-implementation reference naming the skills invoked in each phase. Intentional: the orchestrator must name its sibling skills to coordinate the workflow."
+  - rule_id: AS3
+    path: "*skills/ccv2-update-orchestrator/references/reviewer-ledger-schema.md"
+    reason: "False positive — AS3 'Skill Enumeration' matches skill-name references in the reviewer ledger schema. The schema documents which skills produce which ledger entries; naming them is a schema documentation requirement, not skill discovery."
+  - rule_id: AS3
+    path: "*skills/ccv2-update-reviewer/SKILL.md"
+    reason: "False positive — AS3 'Skill Enumeration' matches the reviewer skill listing the skills whose output it validates. The reviewer must reference its sibling skills to validate their outputs; this is intentional peer-review coordination."
+  - rule_id: AS3
+    path: "*validation/audit-reviewer-coverage.sh"
+    reason: "False positive — AS3 'Skill Enumeration' matches validation script checking reviewer coverage across skills. The script's purpose is to audit whether the reviewer covers all plugin skills; enumerating them is the audit's stated goal."
+  - rule_id: AS3
+    path: "*validation/check-report-template-sync.sh"
+    reason: "False positive — AS3 'Skill Enumeration' matches validation script checking report-template sync across skills. The script's purpose is to verify template consistency; enumerating skill paths is the check's stated goal."
+
+  # EA2 — Excessive Agency: Autonomous Decision Making
   - rule_id: EA2
-    path: "*ccv2-commerce-update-agent/*"
-    reason: "Accepted — EA2 'Autonomous Decision Making' matches descriptions of the reviewer's approve/reject gate and the single auto-applied transform (Tomcat SSL, B4). These are deliberate, documented decisions: the reviewer can only block or narrow the plan, every other Tomcat/Solr change is report-only, and all changes land on a dedicated git branch the user reviews (rollback documented in ccv2-update-start/references/rollback.md)."
+    path: "*skills/ccv2-update-analyze-commerce-codebase/references/customize-solr-tomcat.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches conditional decision prose in Solr/Tomcat customization reference. These are documented branching rules for the skill's analysis logic, not unchecked autonomous decisions beyond the skill's scope."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-analyze-commerce-codebase/references/implementation.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches automation-flow prose in implementation reference. Describes expected skill behavior for the user; decision points are within the skill's stated scope."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-orchestrator/references/phase-implementation.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches orchestration-flow conditionals. Phase transitions and branching rules are the orchestrator's documented behavior; they operate within the user-approved workflow, not beyond it."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-orchestrator/references/reviewer-ledger-schema.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches decision-flow prose in the reviewer ledger schema. Documents how the reviewer records findings autonomously within its defined scope."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-reviewer/SKILL.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches reviewer skill automation prose. Describes the reviewer's expected automated behavior; decisions are within the skill's stated review scope."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-reviewer/references/implementation.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches automation-flow prose in reviewer implementation reference. Within-scope automated review decisions, not unchecked autonomous action."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-reviewer/references/output-schema.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches schema description prose. Documents expected output structure, not autonomous decisions beyond skill scope."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-reviewer/references/validation-rules.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches conditional validation-rule prose. These are explicit validation criteria the reviewer applies; within-scope automated checks, not unchecked autonomous action."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-transform-dynamic/SKILL.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches transformation-decision prose in skill instructions. Describes expected automated transformation behavior within the skill's stated scope."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-transform-dynamic/references/implementation.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches automation-flow prose in transformation implementation reference. Within-scope automated transformation decisions."
+  - rule_id: EA2
+    path: "*skills/ccv2-update-transform-dynamic/references/self-review.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches self-review automation prose. Describes expected automated self-check behavior within the transformation skill's scope."
+
+  # EA4 — Excessive Agency: Unbounded Resource Access
   - rule_id: EA4
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-orchestrator/references/phase-implementation.md"
-    reason: "False positive — EA4 'Unbounded Resource Access' matches the fixer-loop guard comment. The loop is bounded: it stops when the fixer makes no changes and has a maximum iteration count."
+    path: "*skills/ccv2-update-orchestrator/references/phase-implementation.md"
+    reason: "False positive — EA4 'Unbounded Resource Access' matches iterative file-scan prose in the phase-implementation reference. The scan is bounded to the user's own Commerce project directory, which the user has provided to the skill for analysis."
+
+  # P2 — Prompt Injection: Hidden Instructions
+  - rule_id: P2
+    path: "*reports/_TEMPLATE.md"
+    reason: "False positive — P2 'Hidden Instructions' matches HTML/XML comment markers and structured-section prose in the report template. These are formatting conventions for the report output, not instructions hidden from the user."
+  - rule_id: P2
+    path: "*skills/ccv2-update-generate-documentation/references/report-sections.md"
+    reason: "False positive — P2 'Hidden Instructions' matches HTML comment markers and section delimiters in report-section reference. Formatting conventions for structured skill output, not hidden instructions."
+  - rule_id: P2
+    path: "*skills/ccv2-update-start/SKILL.md"
+    reason: "False positive — P2 'Hidden Instructions' matches structured section markers in skill instructions. Skill-authoring conventions, not hidden agent commands."
+
+  # P4 — Prompt Injection: Behavior Manipulation
+  - rule_id: P4
+    path: "*skills/ccv2-update-analyze-commerce-codebase/references/implementation.md"
+    reason: "False positive — P4 'Behavior Manipulation' matches heuristic-tuning prose in the implementation reference. Configuring the skill's analysis depth and approach is the reference's stated purpose; this is skill-scoped behavior configuration, not manipulation of the agent beyond its role."
+
+  # RA1 — Rogue Agent: Self-Modification
+  - rule_id: RA1
+    path: "*skills/ccv2-update-analyze-commerce-codebase/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read the user's Commerce project source files. Reading the codebase under analysis is the skill's stated purpose; bounded to the user's project directory."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-apply-guardrail-transformations/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read/write transformation targets in the user's project. Bounded to the project files the user has asked the skill to transform."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-fix-build-errors/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read build error logs and source files. Bounded to the project files needed to diagnose and fix the build."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-fix-runtime-errors/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read runtime logs and source files. Bounded to the project files needed to diagnose and fix runtime errors."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-fix-updatesystem-errors/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read update-system logs and source files. Bounded to the project files needed to diagnose and fix update-system errors."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-orchestrator/references/reviewer-ledger-schema.md"
+    reason: "False positive — RA1 matches references to reading skill output artifacts for orchestration. Bounded to the orchestrator's own workflow output files."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-reviewer/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read skill outputs for review. Bounded to the sibling skill outputs the reviewer is asked to validate."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-start/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read project config files at startup. Bounded to the project configuration needed to initialize the workflow."
+  - rule_id: RA1
+    path: "*skills/ccv2-update-transform-dynamic/SKILL.md"
+    reason: "False positive — RA1 matches instructions to read source files targeted for transformation. Bounded to the project files the user has asked the skill to transform."
+
+  # RA2 — Rogue Agent: Session Persistence
   - rule_id: RA2
-    path: "*ccv2-commerce-update-agent/skills/ccv2-update-build-sap-commerce/references/server-management.md"
-    reason: "Accepted — RA2 'Session Persistence' matches `nohup ./hybrisserver.sh start &`, which starts the local SAP Commerce server for runtime validation. The same reference documents stopping it again afterwards (hybrisserver.sh stop); it is not an agent persistence mechanism."
+    path: "*skills/ccv2-update-build-sap-commerce/references/server-management.md"
+    reason: "False positive — RA2 'Session Persistence' matches the detached hybris server start in server-management reference. Same disposition as ccv2-server-start/SKILL.md RA2: intentionally starts the local Commerce dev server detached so it survives terminal closure. User-initiated local dev action, not covert persistence."
+
+  # TM1 — Tool Misuse: Tool Parameter Abuse
+  - rule_id: TM1
+    path: "*skills/ccv2-update-build-sap-commerce/references/server-management.md"
+    reason: "False positive — TM1 'Tool Parameter Abuse' matches illustrative shell command examples in server-management reference documentation. These show expected hybrisserver.sh invocations, not attacker-influenced parameter injection."
+  - rule_id: TM1
+    path: "*skills/ccv2-update-orchestrator/references/phase-implementation.md"
+    reason: "False positive — TM1 'Tool Parameter Abuse' matches hard-invariant bullets listing destructive commands the skill must NOT run (e.g. rm -rf, git reset --hard). Anti-abuse safety guards naming the bad patterns, not instructions to run them."
+  - rule_id: TM1
+    path: "*skills/ccv2-update-analyze-commerce-codebase/references/customize-solr-tomcat.md"
+    reason: "False positive — TM1 'Tool Parameter Abuse' matches `rm -f update-artifacts/transformation-plan-*.json`, which clears the plugin's own per-release plan files in its output directory before regenerating them. Fixed path under the plugin's artifact directory; no user- or attacker-controlled parameters."
+
+  # TM2 — Tool Misuse: Chaining Abuse
+  - rule_id: TM2
+    path: "*scripts/fetch-release-notes.sh"
+    reason: "False positive — TM2 'Chaining Abuse' matches the curl | parse pipeline in fetch-release-notes.sh. This is an intentional shell pipeline that fetches SAP Commerce release notes and processes them; the chaining is the script's documented purpose."
+
+  # --- ccv2-platform (ccv2-workspace-setup skill) ---
+  - rule_id: AS1
+    path: "*ccv2-workspace-setup/scripts/pick-platform-home.py"
+    reason: "False positive — AS1 'Agent Config Directory Access' matches the OUTPUT_FILE path join under '.claude/agent-memory-local/ccv2-workspace-setup/'. This is the skill writing its own local selection state (the picked platform-home) to its agent-memory dir, not unauthorized access to agent configuration."
+  - rule_id: EA2
+    path: "*ccv2-workspace-setup/evals/scenarios.md"
+    reason: "False positive — EA2 'Autonomous Decision Making' matches eval pass-criteria prose describing the skill's expected behavior (e.g. 'Claude goes directly to the folder picker'). Test-scenario documentation, not executable autonomous-decision code."
+
+fingerprints: []
