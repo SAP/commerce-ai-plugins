@@ -537,7 +537,7 @@ PLUGIN_VERSION="unknown"
 PLUGIN_JSON="${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json"
 if [ ! -f "$PLUGIN_JSON" ]; then
     PLUGIN_JSON="$(find "$HOME/.claude/plugins/cache" -type f \
-        -path '*ccv2-update-sap-commerce*/.claude-plugin/plugin.json' 2>/dev/null \
+        -path '*ccv2-commerce-update-agent*/.claude-plugin/plugin.json' 2>/dev/null \
         | sort | tail -1)"
 fi
 if [ -f "$PLUGIN_JSON" ]; then
@@ -623,7 +623,7 @@ Summarize:
 Once the user confirms, invoke using values from Step 1:
 
 ```
-Use skill: ccv2-update-sap-commerce:ccv2-update-orchestrator
+Use skill: ccv2-commerce-update-agent:ccv2-update-orchestrator
 
 Inputs:
 - codebasePath: <CUSTOM_DIR>
