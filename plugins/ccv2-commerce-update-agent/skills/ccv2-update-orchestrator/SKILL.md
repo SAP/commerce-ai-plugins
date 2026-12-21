@@ -11,7 +11,7 @@ metadata:
 
 ## Overview
 
-Master orchestrator executing a complete SAP Commerce update — a MAJOR update from JDK 17 (2211.x) to JDK 21 (2211.jdk21.x) or a MINOR update between JDK 21 releases (2211-jdk21.X → 2211-jdk21.Y). Coordinates 14 specialized skills described in the Workflow Overview below, including the **ccv2-update-reviewer** as central quality authority.
+Master orchestrator executing a complete SAP Commerce update — a MAJOR update from JDK 17 (2211.x) to JDK 21 (2211.jdk21.x) or a MINOR update between JDK 21 releases (2211-jdk21.X → 2211-jdk21.Y). Coordinates the 11 specialized skills listed in the Workflow Overview below, including the **ccv2-update-reviewer** as central quality authority.
 
 ## CRITICAL: Context Management Rule
 

@@ -126,7 +126,7 @@ See `references/output-schema.md` for the full output JSON schema and error-cate
 
 ## Gotchas
 
-- **NEVER run `ant initialize`**: This destroys all database data. The database safety rule in `CLAUDE.md` is absolute — no fix strategy may propose `ant initialize` under any circumstances.
+- **NEVER run `ant initialize`**: This destroys all database data. This database safety rule is absolute — no fix strategy may propose `ant initialize` under any circumstances.
 - **Essential data changes need patch extensions**: All database data changes go through a `@SystemSetup(process = Process.UPDATE)` patch extension registered in `localextensions.xml`. No loose ImpEx files.
 - **Binary artifacts are manual-only**: If the updatesystem log references a `.class` file or non-public jar as the failure cause, flag for manual review — do NOT auto-fix. The binary guard in phase-ccv2-update-fix-updatesystem-errors-1 runs before categorization.
 - **`manualReviewItems` must have unique `id`s**: Every item needs `id: "updatesystem-error-{category}-{slug}"` for cross-iteration dedup.

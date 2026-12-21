@@ -18,6 +18,7 @@ See each plugin's README for its tested harness and model.
 | Plugin | Description |
 | --- | --- |
 | [cce-platform](plugins/cce-platform/README.md) | Extends your AI coding agent with SAP Commerce Cloud, cloud ERP edition (CCE) platform knowledge and capabilities. |
+| [ccv2-commerce-update-agent](plugins/ccv2-commerce-update-agent/README.md) | Automates the SAP Commerce Cloud custom-code update across any supported release range: major (JDK 17 → JDK 21) or minor (JDK 21.X → JDK 21.Y). |
 
 ## Download and Installation
 

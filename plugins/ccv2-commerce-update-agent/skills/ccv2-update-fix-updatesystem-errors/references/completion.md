@@ -97,7 +97,7 @@ Before you return from this skill, you MUST spawn `ccv2-update-reviewer` as a **
 
 **In scope:** every fix you applied in this iteration — commits, files modified, categories of fixes, impex files added, patch extensions wired. The reviewer checks:
 - Each fix addresses the real cause (missing type dependency, schema drift, bad impex) and not a workaround (deleting legitimate type definitions, silencing validators)
-- **ABSOLUTE**: reject anything that proposes `ant initialize` — see CLAUDE.md database safety rule
+- **ABSOLUTE**: reject anything that proposes `ant initialize` — absolute database safety rule; the only permitted DB target is `ant updatesystem`
 - essentialdata changes go through a patch extension, not loose impex files
 - Git commits exist and match the fixes claimed
 
@@ -132,7 +132,7 @@ Previous runtime audits showed the orchestrator was silently skipping reviewer c
                  dependency, schema drift, bad impex) and not a workaround
                  (deleting legitimate type definitions, silencing validators).
               2. ABSOLUTE: reject anything that proposes 'ant initialize' —
-                 see CLAUDE.md database safety rule.
+                 it destroys all data; the only permitted DB target is 'ant updatesystem'.
               3. Confirm essentialdata changes go through a patch extension,
                  not loose impex files.
               4. Check that git commits exist and match the fixes claimed.

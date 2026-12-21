@@ -68,7 +68,7 @@ Files changed:
 |------------|--------|
 | No HAC console scripting | Server is stopped before this skill runs |
 | No FlexibleSearch queries | No server; would also couple skill to DB state |
-| No direct ImpEx | `CLAUDE.md` absolute rule — patch extension only |
+| No direct ImpEx | Absolute database safety rule — patch extension only |
 | No `.class` file edits | Binary guard — flag for manual review |
 | No OOTB platform/modules edits | Customer custom code only (`bin/custom/`) |
 | No speculative `@SuppressWarnings` or `@Lazy` | Workarounds mask real upgrade issues |

@@ -298,7 +298,7 @@ A field referenced in a custom `solrconfig.xml` was removed in Solr 9. Only appl
 
 **Auto-fix rate: 0% (data application) / 100% (patch extension scaffold)**
 
-This category NEVER applies data directly. The absolute rule from `CLAUDE.md` applies: all database changes go through a patch extension with `@SystemSetup(process = Process.UPDATE)`.
+This category NEVER applies data directly. The absolute database safety rule applies: all database changes go through a patch extension with `@SystemSetup(process = Process.UPDATE)`.
 
 ```javascript
 async function scaffoldPatchExtension(err, codebasePath, commerceRoot, runId) {

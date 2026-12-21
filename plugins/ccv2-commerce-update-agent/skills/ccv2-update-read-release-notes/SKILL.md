@@ -1,6 +1,6 @@
 ---
 name: ccv2-update-read-release-notes
-description: Use when starting SAP Commerce update to auto-detect source version from manifest.json, load version-specific release notes from the bundled update_releases Markdown docs indexed by index.md (single offline source), walk the release range incrementally (release by release), extract resolved target library versions dynamically from each release's own upgrade guide (no hardcoded version numbers), and generate/update a per-release UPDATE_ANALYSIS.md. Runs first, before ccv2-update-analyze-commerce-codebase. Supports major (JDK17→21) and minor (jdk21.x→jdk21.y) updates.
+description: Use when starting SAP Commerce update to auto-detect source version from manifest.json, load version-specific release notes from the update_releases Markdown docs (fetched on demand by ccv2-update-start, indexed by index.md, read locally), walk the release range incrementally (release by release), extract resolved target library versions dynamically from each release's own upgrade guide (no hardcoded version numbers), and generate/update a per-release UPDATE_ANALYSIS.md. Runs first, before ccv2-update-analyze-commerce-codebase. Supports major (JDK17→21) and minor (jdk21.x→jdk21.y) updates.
 allowed-tools: Bash Read Write
 metadata:
   version: "1.0"
@@ -14,7 +14,7 @@ Pre-analysis skill that loads SAP Commerce release notes, auto-detects the custo
 
 **Single documentation source — `index.md`:**
 
-The SAP release-note **Markdown** files (human-named, flat) live under `${CLAUDE_PLUGIN_ROOT}/update_releases/`, indexed by `index.md`. This folder is **not bundled** with the plugin — it is fetched on demand into that path by `scripts/fetch-release-notes.sh` during `ccv2-update-start` pre-flight (fetched on first use, reused on later runs until it exceeds `release.notes.max.age.days` then auto-refreshed). By the time this skill runs the folder is already present, so all reads here are **local, deterministic, no network access**.
+The SAP release-note **Markdown** files (human-named, flat) live under `${CLAUDE_PLUGIN_ROOT}/update_releases/`, indexed by `index.md`. This folder is **not bundled** with the plugin — it is fetched on demand into that path by `scripts/fetch-release-notes.sh` during `ccv2-update-start` pre-flight (fetched on first use, reused on later runs until it exceeds `release.notes.max.age.days` then auto-refreshed). By the time this skill runs the folder is already present, so all reads here are **local, deterministic, no network access**. Throughout this skill, *the bundle* / *bundled docs* means this downloaded SAP docs package, not files shipped with the plugin.
 
 `index.md` is an **indentation-nested Markdown bullet list**; each bullet is `[label](href.md)`, nested by leading-space depth (4 spaces per level). Releases are **release nodes** — bullets whose label matches `Update Release 2211-jdk21.N` — gated on **text** (not depth, since non-release content shares the same indent level). The skill derives doc-to-release membership from the tree position and label text. Labels are **clean** (no concatenation corruption), so the minor is a direct `2211-jdk21.(\d+)` match.
 
@@ -28,7 +28,7 @@ The **shared single-snapshot** docs (`library-changes.md`, `third-party-compatib
 
 Use when:
 - Starting SAP Commerce Update workflow (before ccv2-update-analyze-commerce-codebase)
-- Need up-to-date update rules from the bundled SAP documentation
+- Need up-to-date update rules from the locally fetched SAP documentation
 - Updating between any 2211.x versions (JDK 17 or JDK 21)
 - Need to determine if update is major (JDK 17→21) or minor (within JDK 21)
 

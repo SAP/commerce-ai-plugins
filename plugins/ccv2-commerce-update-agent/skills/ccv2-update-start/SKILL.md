@@ -2,7 +2,7 @@
 name: ccv2-update-start
 description: Use when the user asks to start, begin, run, or kick off an SAP Commerce update (JDK 17 → 21, JDK 21.X → 21.Y, or any supported in-range update), or types `/ccv2-update-start`. Prepares the update workspace (`.claude/run-history/`, `.gitignore` block), runs pre-flight checks (project detection, source/target version detection, baseline capture, backup, git branch), pauses for user confirmation, then delegates to the master orchestrator. The one-command entry point for the whole update.
 allowed-tools: Bash Read Write Edit Skill Agent AskUserQuestion
-compatibility: Requires git and a working SAP Commerce project whose source platform has already been swapped for the target. JDK 21 (JAVA_HOME), Apache Ant, and ~5 GB free disk space are needed for the downstream build/runtime skills. See CODEBASE_PREPARATION.md.
+compatibility: Requires git and a working SAP Commerce project whose source platform has already been swapped for the target. JDK 21 (JAVA_HOME), Apache Ant, and ~5 GB free disk space are needed for the downstream build/runtime skills. See the plugin README, "Requirements & setup" (full platform, IEP and third-party swap).
 metadata:
   version: "1.0"
 ---

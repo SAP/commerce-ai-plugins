@@ -46,7 +46,7 @@
     ],
     "decisions": [
       "Applied fixes in category order by fixability: MISSING_TYPE_DEPENDENCY (80%) → TYPE_SYSTEM_CONFLICT (70%) → ESSENTIAL_DATA_IMPORT_ERROR (60%) → ... → CIRCULAR_TYPE_DEPENDENCY (30%).",
-      "For type system conflicts, resolved via items.xml edit; NEVER via 'ant initialize' — per CLAUDE.md database safety rule.",
+      "For type system conflicts, resolved via items.xml edit; NEVER via 'ant initialize' — per the database safety rule.",
       "For essential data changes, routed via patch extension @SystemSetup — no loose ImpEx files."
     ],
     "problems": [
