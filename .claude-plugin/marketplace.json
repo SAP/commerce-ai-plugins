@@ -25,6 +25,36 @@
       "skills": [
         "./skills/cce-extensibility"
       ]
+    },
+    {
+      "name": "ccv2-commerce-update-agent",
+      "source": "./plugins/ccv2-commerce-update-agent",
+      "description": "Automated SAP Commerce Update for any supported release range — major (JDK 17 → JDK 21) or minor (JDK 21.X → JDK 21.Y). Coordinates specialized skills across analysis, transformation, build, runtime validation, and reporting phases.",
+      "keywords": [
+        "SAP Commerce Cloud",
+        "ccv2",
+        "Framework",
+        "Framework Update",
+        "Commerce Update"
+      ],
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/SAP/commerce-ai-plugins/tree/main/plugins/ccv2-commerce-update-agent",
+      "repository": "https://github.com/SAP/commerce-ai-plugins",
+      "skills": [
+        "./skills/ccv2-update-analyze-commerce-codebase",
+        "./skills/ccv2-update-apply-guardrail-transformations",
+        "./skills/ccv2-update-browser-validate-endpoints",
+        "./skills/ccv2-update-build-sap-commerce",
+        "./skills/ccv2-update-fix-build-errors",
+        "./skills/ccv2-update-fix-runtime-errors",
+        "./skills/ccv2-update-fix-updatesystem-errors",
+        "./skills/ccv2-update-generate-documentation",
+        "./skills/ccv2-update-orchestrator",
+        "./skills/ccv2-update-read-release-notes",
+        "./skills/ccv2-update-reviewer",
+        "./skills/ccv2-update-start",
+        "./skills/ccv2-update-transform-dynamic"
+      ]
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "skill_name": "ccv2-update-reviewer",
+  "evals": [
+    {"id": 1, "prompt": "Review the transformation plan produced by the codebase analyzer before we start making changes", "should_trigger": true},
+    {"id": 2, "prompt": "Validate the work done by ccv2-update-transform-dynamic for release 2211-jdk21.4", "should_trigger": true},
+    {"id": 3, "prompt": "Approve the proposed runtime fix before we implement it during the runtime-validation stage", "should_trigger": true},
+    {"id": 4, "prompt": "Run the javax to jakarta transformations", "should_trigger": false},
+    {"id": 5, "prompt": "Fix the build errors from the ant clean all output", "should_trigger": false}
+  ]
+}
